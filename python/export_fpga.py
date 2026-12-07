@@ -3,8 +3,8 @@
     python3 export_fpga.py
     python3 export_fpga.py --mnist ~/.keras/datasets/mnist.npz
 
-Requires only NumPy. Does not train or modify digit_model.npz.
-Outputs fpga/weights.mem, fpga/biases.mem, and fpga/model_format.json.
+This code outputs fpga/weights.mem, fpga/biases.mem, and fpga/model_format.json 
+without changing any training data.
 
 Both weights and biases represent round(float_value * 64). Weights are
 signed 8-bit; biases are signed 16-bit. Hex files encode two's complement.
