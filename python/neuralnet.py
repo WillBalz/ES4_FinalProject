@@ -1,28 +1,17 @@
-"""MNIST starter: 784 binary inputs -> 10 digit scores.
-
+"""
 Setup: python -m pip install numpy tensorflow
 Run:   python neuralnet.py
-
-TensorFlow/Keras is used ONLY to download/load MNIST. You write the math.
-Finish the three TODOs below before running training.
 """
 
 import numpy as np
 
 
 def forward(x, W, b):
-    """One image: x (784,), W (10, 784), b (10,) -> scores (10,)."""
-    # TODO 1: Return the ten weighted sums: W @ x + b.
-    # @ is NumPy's matrix multiplication operator.
-    
+    """One image: x (784,), W (10, 784), b (10,) -> scores (10,)."""    
     return (W @ x + b)
 
 def softmax(scores):
     """Convert ten scores into ten probabilities that sum to 1."""
-    # TODO 2:
-    # 1. Subtract the largest score from every score (avoids overflow).
-    # 2. Apply np.exp to those shifted scores.
-    # 3. Divide those exponentials by their sum.
     highest = max(scores)
     subtracted = [x - highest for x in scores]
     ex = [np.exp(y) for y in subtracted]
@@ -39,12 +28,7 @@ def train_one(x, label, W, b, learning_rate):
     dW = np.outer(error, x)
     W -= learning_rate * dW
     b -= learning_rate * error
-    # TODO 3: Compute the cross-entropy gradients and update the parameters.
-    # Hint: error = probabilities.copy(); error[label] -= 1
-    # Weight gradient: np.outer(error, x), shape (10, 784).
-    # Bias gradient: error, shape (10,).
-    # Subtract learning_rate * gradient from W and b using -=.
-    # Using -= updates the original arrays that the caller passed in.
+
 
 def predict(x, W, b):
     # Softmax isn't needed to find which score is largest.
@@ -52,8 +36,6 @@ def predict(x, W, b):
 
 
 def prepare_images(images):
-    # MNIST pixels are grayscale, 0..255. Match your binary display:
-    # 1 = digit stroke, 0 = background. Flatten each image row by row.
     return (images > 127).astype(np.float32).reshape(-1, 784)
 
 
@@ -84,13 +66,6 @@ def main():
     # These learned numbers are what you eventually transfer to the FPGA.
     np.savez("digit_model.npz", W=W, b=b)
     print("Saved weights and biases to digit_model.npz")
-
-    # Later, reload without retraining:
-    # with np.load("digit_model.npz") as model:
-    #     W, b = model["W"], model["b"]
-    # x = np.array([int(bit) for bit in your_784_character_string], dtype=np.float32)
-    # print(predict(x, W, b))
-
-
+    
 if __name__ == "__main__":
     main()
