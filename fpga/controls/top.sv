@@ -73,6 +73,7 @@ module top (
     logic [3:0] controls_meta = 0;
     logic [3:0] controls = 0;
 
+    // synchronizes control inputs to pixel clk
     always_ff @(posedge pixel_clk) begin
         controls_meta <= {
             buttons2[4], buttons1[4],
