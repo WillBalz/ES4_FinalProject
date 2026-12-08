@@ -1,0 +1,37 @@
+README
+Jerry Qiao
+Date Started: Dec 5 2026
+ES 4 Final Project
+VGA portion
+
+Time log: 13 hours
+
+Purpose: With a 28x28 input, convert that signal into vga display
+         signal
+
+
+How to use:
+    Follow the wiring as specified in "VGA Wiring.jpg". Use top.pcf as
+    reference if desired.
+
+    Use top.sv to control a 28x28 data array of what gets displayed on
+    the vga screen. The vgaAdapter module will handle the signals to
+    direct to the output pin. Change the values in vgaAdapter to modify
+    the scaling of the monitor.
+
+File Overview:
+    top.pcf: I/O ports to wire.
+
+    top.sv: Uses a sample 28x28 to send to vgaAdapter to display that
+    signal
+
+    vgaAdapter: When given a 28x28 input, convert that input to vga output.
+
+    mypll.sv: Produces a 25.125MHz signal when given 12Mhz signal
+
+    rgb.sv: controls if the pixels should light up or not
+
+    vgaSignalProcessing: With a 25MHz clock, controls how which pixels
+    to display and all the other necessary VGA signals.
+
+
