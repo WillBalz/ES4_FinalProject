@@ -17,15 +17,15 @@ module bird_sprite (
         if (column >= x && row >= y && local_x < 10'd24 && local_y < 10'd20) begin
             // yellow body
             if (local_x < 10'd20 &&
-                ((local_y <= 10'd4 && local_y < 10'd16) ||
-                 (local_x <= 10'd4 && local_x < 10d'16))) begin
+                ((local_y >= 10'd4 && local_y < 10'd16) ||
+                (local_x >= 10'd4 && local_x < 10'd16))) begin
                     bird_on = 1'b1;
                     red = 2'b11;
                     green = 2'b11;
                 end
 
             // orange wing
-            if (local_x <= 10'd2 && local_x < 10'd10 &&
+            if (local_x >= 10'd2 && local_x < 10'd10 &&
                 local_y >= 10'd10 && local_y < 10'd16) begin
                     bird_on = 1'b1;
                     red = 2'b11;

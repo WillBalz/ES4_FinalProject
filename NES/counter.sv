@@ -7,25 +7,25 @@ module counter (
     output logic controller_clk
 );
 
-    logic [13:0] NEScount;
-    logic [22:0] count = 23'd0;
+    logic [8:0] NEScount;
+    logic [17:0] count = 18'd0;
     logic [7:0] shifted;
     logic polling;
     logic data_meta;
     logic data_sync;
 
-    //period is 25ms
+    //period is 5ms
     always_ff @(posedge clk) begin
-        if (count == 23'd7679999) begin
-            count <= 23'd0;
+        if (count == 18'd239999) begin
+            count <= 18'd0;
         end else begin
-            count <= count + 23'd1;
+            count <= count + 18'd1;
         end
     end
 
-    assign NEScount = count[22:9];
-    assign latch = (NEScount == 14'd0);
-    assign polling = (NEScount >= 14'd1) && (NEScount <= 14'd8);
+    assign NEScount = count[17:9];
+    assign latch = (NEScount == 9'd0);
+    assign polling = (NEScount >= 9'd1) && (NEScount <= 9'd8);
     assign controller_clk = polling && count[8];
 
     always_ff @(posedge clk) begin
@@ -41,7 +41,7 @@ module counter (
         end else if (polling && (count[8:0] == 9'd255)) begin
             shifted <= {shifted[6:0], data_sync};
             
-            if (NEScount == 14'd8) begin
+            if (NEScount == 9'd8) begin
                 buttons <= ~{shifted[6:0], data_sync};
                 buttons_valid <= 1'b1;
             end

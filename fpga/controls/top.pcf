@@ -1,0 +1,16 @@
+set_io clk 19
+set_io signal 11
+
+set_io red[1] 28
+set_io red[0] 38
+set_io green[1] 42
+set_io green[0] 36
+set_io blue[1] 43
+set_io blue[0] 34
+set_io hsync 37
+set_io vsync 31
+
+set_io controller_data 2
+set_io controller_data2 3
+set_io latch 46
+set_io controller_clk 47

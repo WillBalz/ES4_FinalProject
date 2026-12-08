@@ -4,7 +4,8 @@ module cursor (
     output logic [5:0] y = 6'd0,
     output logic draw = 1'd0,
     output logic latch,
-    output logic controller_clk
+    output logic controller_clk,
+    output logic jump
 );
     localparam logic [5:0] X_MAX = 6'd28;
     localparam logic [5:0] Y_MAX = 6'd28;
@@ -48,6 +49,10 @@ always_ff @(posedge clk) begin
 
         draw <= buttons[7];  // A
     end
+end
+
+always_ff @(posedge u_counter) begin
+    
 end
 
 endmodule
