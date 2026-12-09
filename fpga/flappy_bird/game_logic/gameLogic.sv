@@ -98,13 +98,23 @@ module gameLogic #(
 
 	// a collision is when there's horizontal overlap with bird and pipe rectangles
 	// AND the bird extends outside the pipe's vertical opening
-	wire collision = 
+	wire collision_now = 
 		(BIRDX < pipeX + PIPEWIDTH) &&
 		(BIRDX + BIRDWIDTH > pipeX) &&
 		(
 			birdHeight < pipeY ||
 			birdHeight + BIRDHEIGHT > pipeY + GAP
 		);
+
+	logic collision = 1'b0;
+
+	// we are pipelining! splitting this calculation across registers
+	// this was previously not working because we were trying to do 
+	// to much stuff in one clock cycle
+	always_ff @(posedge clk) begin
+		if (boot || match_reset) collision <= 1'b0;
+		else collision <= collision_now;
+	end
 
 	always_comb begin
 		// using the low LFSR bit to choose above/below the center 1/0

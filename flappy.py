@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare only the Flappy Bird sources, then run Apio on that project."""
+"""Prepare the Flappy Bird, drawing, and recognition sources, then run Apio."""
 import argparse
 from pathlib import Path
 import shutil
@@ -20,6 +20,21 @@ SOURCES = (
     "fpga/flappy_bird/graphics/flappybird_render.sv",
     "fpga/flappy_bird/graphics/bird_sprite.sv",
     "fpga/flappy_bird/graphics/score_sprite.sv",
+    "fpga/digit_drawing/graphics/draw_render.sv",
+    "fpga/digit_drawing/graphics/draw_grid_sprite.sv",
+    "fpga/digit_drawing/graphics/cursor_sprite.sv",
+    "fpga/controls/image_buffer.sv",
+    "fpga/digit_drawing/graphics/prediction_sprite.sv",
+    "fpga/digit_drawing/logic/drawing_recognizer.sv",
+    "fpga/neural_net/score_calculator/score_calculator.sv",
+    "fpga/neural_net/score_calculator/model_rom.sv",
+)
+
+
+# $readmemh resolves these names inside the staged Apio project.
+MEMORY_FILES = (
+    "fpga/neural_net/score_calculator/weights.mem",
+    "fpga/neural_net/score_calculator/biases.mem",
 )
 
 
@@ -28,7 +43,7 @@ def main():
     parser.add_argument("command", nargs="?", default="build",
                         choices=("prepare", "build", "upload", "clean", "lint", "report"))
     args, extra = parser.parse_known_args()
-    inputs = [(ROOT / name, Path(name).name) for name in SOURCES]
+    inputs = [(ROOT / name, Path(name).name) for name in (*SOURCES, *MEMORY_FILES)]
     inputs.append((ROOT / "flappy.apio.ini", "apio.ini"))
     for source, _ in inputs:
         if not source.is_file():
@@ -49,7 +64,7 @@ def main():
             # copyfile gives changed contents a fresh timestamp for Apio's cache.
             shutil.copyfile(source, target)
             updated += 1
-    print(f"Prepared Flappy Bird project: {BUILD_PROJECT} ({updated} files refreshed)", flush=True)
+    print(f"Prepared Flappy Bird, drawing, and recognition project: {BUILD_PROJECT} ({updated} files refreshed)", flush=True)
     if args.command == "prepare":
         return 0
 
