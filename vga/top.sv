@@ -59,6 +59,9 @@ module top(
     // sends it off to be processed and return the results
     vgaAdapter myAdapter(
         .displayArray(displayArray),
+        // X and Y must be less than 28
+        .cursorX(6'b0),
+        .cursorY(6'b1),
         .clk(clk),
         .pll(pll),
         .currPixel(rgb),

@@ -19,6 +19,10 @@ module vgaAdapter(
     // index = ROW * (COL_LEN * COLOR_SIZE) + COL * COLOR_SIZE + RGB_BIT_VAL
     input logic [4703:0] displayArray,
 
+    // X and Y must be less than 28
+    input logic [5:0] cursorX,
+    input logic [5:0] cursorY,
+
     input logic clk, // feed this to pll, connect from pin '12M'
     output logic pll, // to test the oscillator
 
@@ -33,19 +37,28 @@ module vgaAdapter(
     localparam hScale = 16;
     localparam vScale = 16;
 
+    logic [25:0] counter;
+    initial begin 
+        counter = 20'b0;
+    end
+
+    always_ff @( posedge vgaClock ) begin
+        counter <= counter + 1;
+    end
+
+    int offset = (row / vScale) * 168 + (col / hScale) * 6;
 
     // sets the current pixel that needs to be displayed
-    logic [5:0] currPixel;
     always_ff @( posedge vgaClock ) begin
-        if (((col < (28 * hScale)) && (row < (28 * vScale))) & valid) begin
-            // currPixel <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 +: 6];
-            currPixel[0] <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 + 0];
-            currPixel[1] <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 + 1];
-            currPixel[2] <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 + 2];
-            currPixel[3] <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 + 3];
-            currPixel[4] <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 + 4];
-            currPixel[5] <= displayArray[(row / vScale) * 168 + (col / hScale) * 6 + 5];
-
+        if (col / hScale == cursorX & row / vScale == cursorY & valid & counter[23]) begin
+            currPixel <= 6'd48;
+        end else if (((col < (28 * hScale)) && (row < (28 * vScale))) & valid) begin
+            currPixel[0] <= displayArray[offset + 0];
+            currPixel[1] <= displayArray[offset + 1];
+            currPixel[2] <= displayArray[offset + 2];
+            currPixel[3] <= displayArray[offset + 3];
+            currPixel[4] <= displayArray[offset + 4];
+            currPixel[5] <= displayArray[offset + 5];
         end else begin
             currPixel <= 0;
         end
