@@ -1,4 +1,7 @@
-module bird_sprite (
+module bird_sprite # (
+    parameter logic [5:0] BODY_COLOR = 6'b00_11_11,
+    parameter logic [5:0] WING_COLOR = 6'b00_10_10
+) (
     input logic [9:0] column, row,
     input logic [9:0] x, y,
     output logic bird_on,
@@ -20,16 +23,14 @@ module bird_sprite (
                 ((local_y >= 10'd4 && local_y < 10'd16) ||
                 (local_x >= 10'd4 && local_x < 10'd16))) begin
                     bird_on = 1'b1;
-                    red = 2'b11;
-                    green = 2'b11;
+                    {red, green, blue} = BODY_COLOR;
                 end
 
             // orange wing
             if (local_x >= 10'd2 && local_x < 10'd10 &&
                 local_y >= 10'd10 && local_y < 10'd16) begin
                     bird_on = 1'b1;
-                    red = 2'b11;
-                    green = 2'b10;
+                    {red, green, blue} = WING_COLOR;
                 end
             
             // white eye and black pupil facing to the right

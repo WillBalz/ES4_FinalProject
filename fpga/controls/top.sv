@@ -87,7 +87,12 @@ module top (
         buttons2_pixel <= buttons2_meta;
     end
 
-    wire frameTick = (column == 0 && row == 480);
+    // frameTick was combinational which made sense, but the critical path was too long
+    logic frameTick = 1'b0;
+    // pipeline
+    always_ff @(posedge pixel_clk) begin
+        frameTick <= (column == 10'd0 && row == 10'd480);
+    end
     // both players have to hit start to reset the match
     wire reset_down = buttons1_pixel[4] && buttons2_pixel[4];
 
@@ -111,7 +116,10 @@ module top (
 
 
     // make instance of flappybird_render for the game
-    flappybird_render left_game (
+    flappybird_render #(
+    .BIRD_BODY_COLOR(6'b00_00_11),
+    .BIRD_WING_COLOR(6'b00_10_10)
+    ) left_game (
         .pixel_clk(pixel_clk),
         .frameTick(frameTick),
         .jumpIn(buttons1_pixel[7]),
@@ -130,7 +138,10 @@ module top (
         .score(score1)
     );
 
-    flappybird_render right_game (
+    flappybird_render #(
+    .BIRD_BODY_COLOR(6'b11_10_00),
+    .BIRD_WING_COLOR(6'b10_01_00)
+    ) right_game (
         .pixel_clk(pixel_clk),
         .frameTick(frameTick),
         .jumpIn(buttons2_pixel[7]),
@@ -296,13 +307,14 @@ module top (
     logic hsync_q, vsync_q;
     logic [5:0] game1_rgb_q, game2_rgb_q;
 
+    // delayed these inside flappybird_render already
+    assign on1_q = on1;
+    assign on2_q = on2;
+
+    assign game1_rgb_q = {r1, g1, b1};
+    assign game2_rgb_q = {r2, g2, b2};
     always_ff @(posedge pixel_clk) begin
         visible_q <= visible;
-        on1_q <= on1;
-        on2_q <= on2;
-
-        game1_rgb_q <= {r1, g1, b1};
-        game2_rgb_q <= {r2, g2, b2};
 
         divider_q <=
             row < 240 && 

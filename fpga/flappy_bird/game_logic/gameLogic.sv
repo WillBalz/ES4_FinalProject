@@ -10,7 +10,7 @@ module gameLogic #(
 	parameter int GAME_WIDTH  = 320,
     parameter int GAME_HEIGHT = 360,
 	// GAP is the distance between the bottom and top pipe, like the clearance for the bird
-    parameter int GAP         = 70,
+    parameter int GAP         = 125,
 
 	//bird's fixed horizontal position, left edge
     parameter int BIRDX       = 20,
@@ -21,9 +21,6 @@ module gameLogic #(
 
 
     parameter int PIPEWIDTH   = 30,
-
-	//horizontal pixels moved per frame
-	parameter int PIPE_SPEED  =  1,
 
 	//upward velocity applied while the jump button is held
 	// the units are pixels per frame
@@ -59,13 +56,28 @@ module gameLogic #(
 	output logic [13:0] score = 0,
 
 	// same score but saved as 4 decimal digits for score_sprite
-	output logic [15:0] score_bcd = 0
+	output logic [15:0] score_bcd = 0,
+	output logic [19:0] speed_bcd = 20'h00200
 );
 	// the opening's top edge when the opening is centered
 	// like if GAME_HEIGHT is 240 and GAP is 100,
 	// the opening between the pipes goes from (240-100)/2 
 	// (70) to 169
 	localparam int GAP_CENTER = (GAME_HEIGHT - GAP) / 2;
+
+
+	// speed and internal position use units of 1/16 pixel
+	localparam logic [13:0] SPEED_START = 7'd32; // 2 pixels/frame
+	localparam logic [13:0] SPEED_STEP  = 7'd4;  // 0.25 pixels/frame
+
+	logic [13:0] pipe_speed;
+	logic [1:0] passes_since_speedup;
+
+	// same integer range as pipeX, plus four fractional bits
+	logic signed [14:0] pipe_x_fixed;
+
+	// renderer and collision logic still see whole pixels
+	assign pipeX = pipe_x_fixed[14:4];
 
 	// initialized to high, causes first clock edge to initialize the game
 	logic boot = 1;
@@ -112,7 +124,9 @@ module gameLogic #(
 	// this was previously not working because we were trying to do 
 	// to much stuff in one clock cycle
 	always_ff @(posedge clk) begin
-		if (boot || match_reset) collision <= 1'b0;
+		if (boot || match_reset) begin
+			collision <= 1'b0;
+		end 
 		else collision <= collision_now;
 	end
 
@@ -135,9 +149,12 @@ module gameLogic #(
 		//highest priority computation is whether the game is initialized / reset
 		if (boot || match_reset) begin
 			boot <= 0;
+			pipe_speed <= SPEED_START;
+			speed_bcd <= 20'h00200;
+			passes_since_speedup <= 0;
 
 			// the pipe begins a little bit beyond the right edge of the window 
-			pipeX <= 11'(GAME_WIDTH);
+			pipe_x_fixed <= 15'(GAME_WIDTH * 16);
 
 			// start with a centered pipe opening
 			pipeY <= 10'(GAP_CENTER);
@@ -159,7 +176,10 @@ module gameLogic #(
 			if (collision) begin
 				// respawn without clearing score
 				// this death restarts the player's bird and pipe
-				pipeX <= 11'(GAME_WIDTH);
+				pipe_speed <= SPEED_START;
+				speed_bcd <= 20'h00200;
+				passes_since_speedup <= 0;
+				pipe_x_fixed <= 15'(GAME_WIDTH * 16);
 				pipeY <= 10'(GAP_CENTER);
 				birdHeight <= 10'((GAME_HEIGHT - BIRDHEIGHT) / 2);
 
@@ -174,7 +194,7 @@ module gameLogic #(
 				// the pipe is fully off the screen when its right edge is <= 0
 				// pipeX + PIPEWIDTH <= 0 is the conditional inequality here
 				if (pipeX <= -PIPEWIDTH) begin
-					pipeX <= 11'(GAME_WIDTH);
+					pipe_x_fixed <= 15'(GAME_WIDTH * 16);
 
 					// choose new opening with current lfsr state
 					pipeY <= 10'(next_gap);
@@ -189,7 +209,7 @@ module gameLogic #(
 
 				end else begin
 					// move pipe left by PIPE_SPEED pixels 
-					pipeX <= pipeX - 11'(PIPE_SPEED);
+					pipe_x_fixed <= pipe_x_fixed - $signed({1'b0, pipe_speed});
 				end
 
 				//award once when bird gets past pipe's right edge
@@ -202,6 +222,36 @@ module gameLogic #(
 					//stop at 9999 
 					// additional increments don't wrap score to 0
 					if (score < 14'd9999) begin
+						if (passes_since_speedup == 2'd2) begin
+							passes_since_speedup <= 0;
+							pipe_speed <= pipe_speed + SPEED_STEP;
+							// long addition to account for all the bits of spped_bcd
+							case (speed_bcd[7:0])
+								8'h00: speed_bcd[7:0] <= 8'h25;
+								8'h25: speed_bcd[7:0] <= 8'h50;
+								8'h50: speed_bcd[7:0] <= 8'h75;
+
+								8'h75: begin
+									speed_bcd[7:0] <= 8'h00;
+
+									if (speed_bcd[11:8] != 4'd9) begin
+										speed_bcd[11:8] <= speed_bcd[11:8] + 4'd1;
+									end else begin
+										speed_bcd[11:8] <= 0;
+
+										if (speed_bcd[15:12] != 4'd9) begin
+											speed_bcd[15:12] <= speed_bcd[15:12] + 4'd1;
+										end else begin
+											speed_bcd[15:12] <= 0;
+											speed_bcd[19:16] <= speed_bcd[19:16] + 4'd1;
+										end
+									end
+								end
+								default: speed_bcd[7:0] <= 8'h00;
+							endcase
+						end else begin
+							passes_since_speedup <= passes_since_speedup + 2'd1;
+						end
 						score <= score + 14'd1;
 
 						// now we deal with the BCD version

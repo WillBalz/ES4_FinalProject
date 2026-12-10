@@ -70,7 +70,7 @@ module drawing_recognizer #(
 
     score_calculator engine (
         .clk(clk),
-        .reset(reset),
+        .reset(reset || cancel_job),
         .start(engine_start),
         
         .image_addr(read_addr),

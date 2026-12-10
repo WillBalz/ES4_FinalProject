@@ -2,7 +2,13 @@ module score_sprite #(
     // area for one player's game 
     // these are just default values that an instance can override
     parameter int GAME_WIDTH = 316,
-    parameter int GAME_HEIGHT = 240
+    parameter int GAME_HEIGHT = 240,
+
+    parameter int DIGITS = 4,
+    parameter int X = GAME_WIDTH / 2 - 16,
+    parameter int Y = GAME_HEIGHT / 2 - 5,
+
+    parameter int DECIMAL_AFTER = 0
 ) (
     /* the pixels for this sprite are drawn in local game coords
     so like column = 0 means the left edge of THIS player's 
@@ -11,7 +17,7 @@ module score_sprite #(
 
     // bcd = binary-coded decimal like we discussed in class
     // [15:12] thousands, [11:8] hundreds, etc
-    input logic [15:0] score_bcd,
+    input logic [DIGITS*4-1:0] score_bcd,
 
     /* 
     panel_on is just for the small score background rectangle
@@ -21,122 +27,91 @@ module score_sprite #(
     // ink_on is each pixel for the actual font of the digits 
     output logic panel_on, ink_on
 );
-    /* 
-    a localparam is a variable locked inside this module
-    and it can't be changed.
-    each of the four digit slots for the score take up 8 pixels 
-    so all of them take 32 total. 
-    we center the score display by subtracting half the total width 
-    (16) from the center of the game area: 
-    */
-    localparam int X = GAME_WIDTH / 2 - 16;
 
-    /*
-    the characters of the score are 10 pixels tall
-    so to center them vertically we subtract half their height from 
-    the center of the game area, same idea as above:
-    */
-    localparam int Y = GAME_HEIGHT / 2 - 5;
+    // lets make a function to convert decimal digits to bitmaps
+    function automatic logic [14:0] font(
+        input logic [3:0] digit
+    );
+        case (digit)
+            0: font = 15'b111_101_101_101_111;
+            1: font = 15'b010_110_010_010_111;
+            2: font = 15'b111_001_111_100_111;
+            3: font = 15'b111_001_111_001_111;
+            4: font = 15'b101_101_111_001_001;
+            5: font = 15'b111_100_111_001_111;
+            6: font = 15'b111_100_111_101_111;
+            7: font = 15'b111_001_010_010_010;
+            8: font = 15'b111_101_111_101_111;
+            9: font = 15'b111_101_111_001_111;
+            default: font = 15'b0;
+        endcase
+    endfunction
 
-    //coords are measured relative to the digit area's top-left corner
-    //see below for assignment
-    logic [9:0] dx, dy;
-
-    //one decimal digit is used to draw each of the 4 pixels one by one
-    logic [3:0] digit;
-
-    //this is a 3-column by 5-row bitmap 
-    // basically a font, and it's defined in the case statement below
-    // 3 * 5 = 15 bits, and 1 means draw, 0 means leave background showing
-    logic [14:0] glyph;
-
-    // now convert the local game coords to be relative to score box
-    // 10'(X) just casts X to a 10 bit value
-    // this is relative to score since X and Y are the coords of 
-    // top left corner of the score box
-    // dx and dy are unsigned, so coords before X and Y can wrap.
-    // below there are checks that ensure wrapped values don't render
-    assign dx = column - 10'(X);
-    assign dy = row - 10'(Y);
-
-    /*
-    background panel: keeps 4 pixels of padding around the digit area
-    40 px wide, 18 px tall
-    */
     assign panel_on =
-        column >= X - 4 && column < X + 36 &&
+        column >= X - 4 && column < X + DIGITS * 8 + 4 &&
         row >= Y - 4 && row < Y + 14;
 
-    always_comb begin
-        /* decide which of the decimal digits covers one column at a time
-        within the 32 pixel digit area: 
-        remember we adjusted dx and dy to be relative to the score box:
-        when dx = 0 to 7 it means dx[4:3] must be 0 and we're in the thousands place
-        dx = 8..15 -> dx[4:3] = 1 -> hundreds
-        dx = 16..23 -> dx[4:3] = 2 -> tens
-        dx = 24..31 -> dx[4:3] = 3 -> ones
-        selecting these bits [4:3] effectively integer-divides dx by 8 within the scoreboard range
-        then based on that result, we know which bits to pull from score_bcd
-        */
-        case(dx[4:3])
-            0: digit = score_bcd[15:12];
-            1: digit = score_bcd[11:8];
-            2: digit = score_bcd[7:4];
-            default: digit = score_bcd[3:0];
-        endcase
+    // only 4 low bits are needed within the 10 pixel height of this scoreboard
+    // because the range check doesnt allow anything outside that area
+    wire [3:0] pixel_y = row[3:0] - 4'(Y);
+    wire in_text_rows = row >= Y && row < Y + 10;
 
-        // 5 rows of 3 pixels
-        /*
-        we now just need to grab the selected digit from the bitmap.
-        underscores are only for readability and not logic.
-        each digit has 5 rows of 3 bits, top to bottom, shown here.
-        the top left bitmap pixel is bit 14 and the bottom right bitmap pixel is bit 0.
-        */
-        case (digit)
-            0: glyph = 15'b111_101_101_101_111;
-            1: glyph = 15'b010_110_010_010_111;
-            2: glyph = 15'b111_001_111_100_111;
-            3: glyph = 15'b111_001_111_001_111;
-            4: glyph = 15'b101_101_111_001_001;
-            5: glyph = 15'b111_100_111_001_111;
-            6: glyph = 15'b111_100_111_101_111;
-            7: glyph = 15'b111_001_010_010_010;
-            8: glyph = 15'b111_101_111_101_111;
-            9: glyph = 15'b111_101_111_001_111;
+    wire [DIGITS-1:0] digit_ink;
 
-            // if you SOMEHOW get a number larger than 0-9, draw nothing
-            default: glyph = 0;
-        endcase
+    //give each digit a constant position and constant BCD slice
+    // removes selection of digits by coordinate before the font LUT
+    generate 
+        // digit_slots is literally just a name
+        for (genvar i = 0; i < DIGITS; i++) begin : digit_slots
+            localparam int LEFT = X + i * 8;
 
-        // this pixel isn't part of a digit by default
-        // so we make it zero so it gets re assigned whenever it should be on
-        ink_on = 0;
+            wire[14:0] glyph = font(score_bcd[(DIGITS - 1 - i)*4 +: 4]);
 
-        /*
-        check that we're inside digit area, reject all other pixels.
-        dx < 32 because 4 digits 8 px each 
-        dy < 10 because there are 5 rows of 2 px each per digit
-        dx[2:1] varies position within each digit of the scoreboard
-        so a digit is 6 visible pixels wide + 2 spacing pixels, and 10 visible pixels tall:
-        */
-        if (column >= X && row >= Y &&
-            dx < 32 && dy < 10 && dx[2:1] < 3) begin
+            // 8 px per slot, so only 3 position bits necessary
+            wire [2:0] pixel_x = column[2:0] - 3'(LEFT);
 
-                /*
-                dy[3:1] selects bitmap row indices 0..4 with 3 bits each
-                selected by dx[2:1] (bitmap column)
+            wire in_slot = column >= LEFT && column < LEFT + 8;
 
-                ignoring bit 0 makes the bitmap bit only progress every 2 screen pixels.
-                dx increments with every screen pixel, but we wait for it to change by 2 
-                to go to the next bitmap bit by ignoring dx[0], making the drawing 2 px wide
+            logic [2:0] glyph_row;
+            logic glyph_pixel;
 
-                then we can make a bitmap coord into an index with the idea
-                bitmapRow * 3 + bitmapColumn. subtract from 14 because the first bitmap 
-                pixel is stored at the msb of glyph.
-                
-                cast to int to allocate more memory before doing arithmetic to not overflow
-                */
-                ink_on = glyph[14 - (int'(dy[3:1]) * 3 + int'(dx[2:1]))];
+            always_comb begin
+                // get one of the five bitmap rows
+                case (pixel_y[3:1])
+                    3'd0: glyph_row = glyph[14:12];
+                    3'd1: glyph_row = glyph[11:9];
+                    3'd2: glyph_row = glyph[8:6];
+                    3'd3: glyph_row = glyph[5:3];
+                    3'd4: glyph_row = glyph[2:0];
+                    default: glyph_row = 3'b000;
+                endcase
+
+                // get a column and fourth column is spacing
+                case (pixel_x[2:1])
+                    2'd0: glyph_pixel = glyph_row[2];
+                    2'd1: glyph_pixel = glyph_row[1];
+                    2'd2: glyph_pixel = glyph_row[0];
+                    default: glyph_pixel = 1'b0;
+                endcase
+            end
+            assign digit_ink[i] = in_slot && in_text_rows && glyph_pixel;
         end
-    end
+    endgenerate
+
+    wire decimal_ink;
+
+    generate
+        if (DECIMAL_AFTER > 0 && DECIMAL_AFTER < DIGITS) begin: decimal
+        // a 2x2 point in the spacing after the selected digit
+        assign decimal_ink =
+            column >= X + DECIMAL_AFTER * 8 - 2 &&
+            column < X + DECIMAL_AFTER * 8 &&
+            row >= Y + 8 && row < Y + 10;
+        end else begin: no_decimal
+            assign decimal_ink = 1'b0;
+        end
+    endgenerate
+
+                    // bitwise or
+    assign ink_on = (|digit_ink) || decimal_ink;
 endmodule

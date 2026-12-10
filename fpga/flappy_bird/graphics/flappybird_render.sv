@@ -3,7 +3,9 @@ module flappybird_render # (
     parameter int GAME_HEIGHT = 240,
     parameter int BIRD_X = 20,
     parameter int PIPE_WIDTH = 30,
-    parameter int GAP = 100
+    parameter int GAP = 115,
+    parameter logic [5:0] BIRD_BODY_COLOR = 6'b00_11_11,
+    parameter logic [5:0] BIRD_WING_COLOR = 6'b00_10_10
 ) (
     input logic pixel_clk, jumpIn, match_reset, frameTick,
 
@@ -31,6 +33,9 @@ module flappybird_render # (
     logic bird_on, pipe_on, panel_on, ink_on; // ink is for the font for the numbers btw
     logic [1:0] bird_red, bird_green, bird_blue;
 
+    logic [19:0] speed_bcd;
+    logic speed_panel_on, speed_ink_on;
+
     // signed coords
     assign local_column = 
     $signed({2'b00, column}) - 
@@ -40,7 +45,8 @@ module flappybird_render # (
         $signed({2'b00, row}) -
         ($signed({2'b00, y_center}) - GAME_HEIGHT / 2);
 
-    assign game_on = 
+    wire game_now;
+    assign game_now = 
         visible && 
         local_column >= 0 && local_column < GAME_WIDTH &&
         local_row >= 0 && local_row < GAME_HEIGHT;
@@ -60,12 +66,16 @@ module flappybird_render # (
         .pipeY(pipeY),
         .birdHeight(birdHeight),
         .score(score),
-        .score_bcd(score_bcd)
+        .score_bcd(score_bcd),
+        .speed_bcd(speed_bcd)
     );
 
     // pixel and bird position use local coords
 
-    bird_sprite bird (
+    bird_sprite #(
+    .BODY_COLOR(BIRD_BODY_COLOR),
+    .WING_COLOR(BIRD_WING_COLOR)
+    ) bird (
         .column(local_column[9:0]),
         .row(local_row[9:0]),
         .x(10'(BIRD_X)), // this is essentially a cast
@@ -87,6 +97,21 @@ module flappybird_render # (
         .ink_on(ink_on)
     );
 
+    score_sprite #(
+        .GAME_WIDTH(GAME_WIDTH),
+        .GAME_HEIGHT(GAME_HEIGHT),
+        .DIGITS(5),
+        .X(GAME_WIDTH - 48),
+        .Y(12),
+        .DECIMAL_AFTER(3)
+    ) speed_display (
+        .column(local_column[9:0]),
+        .row(local_row[9:0]),
+        .score_bcd(speed_bcd),
+        .panel_on(speed_panel_on),
+        .ink_on(speed_ink_on)
+    );
+
     // pipeY is the top of the opening and GAP is the height
 
     assign pipe_on = 
@@ -97,30 +122,52 @@ module flappybird_render # (
             local_row >= $signed({2'b00, pipeY}) + GAP
         );
 
-    always_comb begin 
-        // black outside this game area including vga blanking
+    // get sprite before combining colors
+    // everything here describes the same pixel
+    // we're pipelining by delaying everything here first
+    logic pipe_on_q, bird_on_q;
+    logic panel_on_q, ink_on_q;
+    logic speed_panel_on_q, speed_ink_on_q;
+    logic [5:0] bird_rgb_q;
+
+    always_ff @(posedge pixel_clk) begin
+        game_on <= game_now;
+
+        pipe_on_q <= pipe_on;
+        bird_on_q <= bird_on;
+        bird_rgb_q <= {bird_red, bird_green, bird_blue};
+
+        panel_on_q <= panel_on;
+        ink_on_q <= ink_on;
+
+        speed_panel_on_q <= speed_panel_on;
+        speed_ink_on_q <= speed_ink_on;
+    end
+
+    always_comb begin
         {red, green, blue} = 6'b00_00_00;
 
         if (game_on) begin
-            //sky
+            // Sky
             {red, green, blue} = 6'b01_10_11;
 
-            //pipes cover the sky of course
-            if (pipe_on) begin 
+            if (pipe_on_q)
                 {red, green, blue} = 6'b00_11_00;
-            end
 
-            //bird covers the pipes and the sky
-            if (bird_on) begin 
-                {red, green, blue} = {bird_red, bird_green, bird_blue};
-            end
+            if (bird_on_q)
+                {red, green, blue} = bird_rgb_q;
 
-            //draw score over game
+            if (panel_on_q)
+                {red, green, blue} = 6'b00_00_00;
 
-            if (panel_on) {red, green, blue} = 6'b00_00_00;
+            if (ink_on_q)
+                {red, green, blue} = 6'b11_11_11;
 
-            if (ink_on) {red, green, blue} = 6'b11_11_11;
+            if (speed_panel_on_q)
+                {red, green, blue} = 6'b00_00_00;
+
+            if (speed_ink_on_q)
+                {red, green, blue} = 6'b11_11_00;
         end
     end
-    
 endmodule
