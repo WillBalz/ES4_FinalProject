@@ -9,6 +9,9 @@ module flappybird_render # (
 ) (
     input logic pixel_clk, jumpIn, match_reset, frameTick,
 
+    input logic round_reset,
+    input logic playing,
+
     input logic [9:0] column,
     input logic [9:0] row,
 
@@ -34,7 +37,9 @@ module flappybird_render # (
     logic [1:0] bird_red, bird_green, bird_blue;
 
     logic [19:0] speed_bcd;
-    logic speed_panel_on, speed_ink_on;
+    logic speed_panel_on;
+    wire [4:0] speed_digit_ink;
+    wire speed_decimal_ink;
 
     // signed coords
     assign local_column = 
@@ -62,6 +67,8 @@ module flappybird_render # (
         .frameTick(frameTick),
         .clk(pixel_clk),
         .match_reset(match_reset),
+        .round_reset(round_reset),
+        .playing(playing),
         .pipeX(pipeX),
         .pipeY(pipeY),
         .birdHeight(birdHeight),
@@ -109,7 +116,9 @@ module flappybird_render # (
         .row(local_row[9:0]),
         .score_bcd(speed_bcd),
         .panel_on(speed_panel_on),
-        .ink_on(speed_ink_on)
+        .ink_on(),
+        .digit_ink_out(speed_digit_ink),
+        .decimal_ink_out(speed_decimal_ink)
     );
 
     // pipeY is the top of the opening and GAP is the height
@@ -128,6 +137,9 @@ module flappybird_render # (
     logic pipe_on_q, bird_on_q;
     logic panel_on_q, ink_on_q;
     logic speed_panel_on_q, speed_ink_on_q;
+    logic [4:0] speed_digit_ink_q;
+    logic speed_decimal_ink_q;
+
     logic [5:0] bird_rgb_q;
 
     always_ff @(posedge pixel_clk) begin
@@ -140,9 +152,13 @@ module flappybird_render # (
         panel_on_q <= panel_on;
         ink_on_q <= ink_on;
 
-        speed_panel_on_q <= speed_panel_on;
-        speed_ink_on_q <= speed_ink_on;
+        speed_panel_on_q <= speed_panel_on; 
+
+        speed_digit_ink_q <= speed_digit_ink;
+        speed_decimal_ink_q <= speed_decimal_ink;
     end
+
+    assign speed_ink_on_q = (|speed_digit_ink_q) || speed_decimal_ink_q;
 
     always_comb begin
         {red, green, blue} = 6'b00_00_00;

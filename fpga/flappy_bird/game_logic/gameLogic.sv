@@ -40,6 +40,9 @@ module gameLogic #(
 	// not using this as a separate clock to run registers though
 	input logic frameTick, 
 
+	input logic round_reset,
+	input logic playing,
+
 	// left edge of pipe, 
 	// signed so it can be negative and slide off the left edge
 	output logic signed [10:0] pipeX,
@@ -65,10 +68,11 @@ module gameLogic #(
 	// (70) to 169
 	localparam int GAP_CENTER = (GAME_HEIGHT - GAP) / 2;
 
+	localparam logic signed [10:0] PASS_PIPE_X = 11'(BIRDX - PIPEWIDTH);
 
 	// speed and internal position use units of 1/16 pixel
 	localparam logic [13:0] SPEED_START = 7'd32; // 2 pixels/frame
-	localparam logic [13:0] SPEED_STEP  = 7'd4;  // 0.25 pixels/frame
+	localparam logic [13:0] SPEED_STEP  = 7'd16;  // 0.25 pixels/frame
 
 	logic [13:0] pipe_speed;
 	logic [1:0] passes_since_speedup;
@@ -124,7 +128,7 @@ module gameLogic #(
 	// this was previously not working because we were trying to do 
 	// to much stuff in one clock cycle
 	always_ff @(posedge clk) begin
-		if (boot || match_reset) begin
+		if (boot || match_reset || round_reset) begin
 			collision <= 1'b0;
 		end 
 		else collision <= collision_now;
@@ -147,7 +151,7 @@ module gameLogic #(
 	always_ff @(posedge clk) begin
 
 		//highest priority computation is whether the game is initialized / reset
-		if (boot || match_reset) begin
+		if (boot || match_reset || round_reset) begin
 			boot <= 0;
 			pipe_speed <= SPEED_START;
 			speed_bcd <= 20'h00200;
@@ -172,7 +176,7 @@ module gameLogic #(
 			score <= 0;
 			score_bcd <= 0;
 
-		end else if (frameTick) begin
+		end else if (frameTick && playing) begin
 			if (collision) begin
 				// respawn without clearing score
 				// this death restarts the player's bird and pipe
@@ -215,7 +219,7 @@ module gameLogic #(
 				//award once when bird gets past pipe's right edge
 				// checking pipe_counted to make sure we only award once per pipe
 				// the pipeX update above hasn't taken effect yet
-				if (!pipe_counted && pipeX + PIPEWIDTH <= BIRDX) begin
+				if (!pipe_counted && pipeX <= PASS_PIPE_X) begin
 
 					pipe_counted <= 1;
 

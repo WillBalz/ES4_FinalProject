@@ -25,7 +25,10 @@ module score_sprite #(
     at the right time for VGA 
     */
     // ink_on is each pixel for the actual font of the digits 
-    output logic panel_on, ink_on
+    output logic panel_on, ink_on,
+
+    output wire [DIGITS-1:0] digit_ink_out,
+    output wire decimal_ink_out
 );
 
     // lets make a function to convert decimal digits to bitmaps
@@ -112,6 +115,8 @@ module score_sprite #(
         end
     endgenerate
 
+    assign digit_ink_out = digit_ink;
+    assign decimal_ink_out = decimal_ink;
                     // bitwise or
     assign ink_on = (|digit_ink) || decimal_ink;
 endmodule

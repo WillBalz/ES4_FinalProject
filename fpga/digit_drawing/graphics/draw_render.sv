@@ -8,6 +8,8 @@ module draw_render # (
     // shared inputs to connect this and flappy bird
     input logic pixel_clk, match_reset, frameTick,
 
+    input logic playing,
+
     input logic [9:0] row, column,
 
     // where to render the drawing grid
@@ -79,7 +81,7 @@ module draw_render # (
             // reset cursor to center
             cursor_x <= 8'(BOARD_PIXELS / 2);
             cursor_y <= 8'(BOARD_PIXELS / 2);
-        end else if (frameTick && image_ready && !inference_active) begin
+        end else if (frameTick && playing && image_ready && !inference_active) begin
                 if (left && !right) 
                     cursor_x <= cursor_x >= 8'd2
                         ? cursor_x - 8'd2 : 8'd0;
@@ -117,7 +119,7 @@ module draw_render # (
     wire ram_pixel;
 
     // drawing can happen once per frame (frameTick) when someone is clicking the click button and nothing else is going on
-    assign image_edited = frameTick && click && image_ready && !inference_active && !match_reset;
+    assign image_edited = frameTick && click && playing && image_ready && !inference_active && !match_reset;
 
     // wiring in for calculating scores later
     assign inference_pixel = ram_pixel;
