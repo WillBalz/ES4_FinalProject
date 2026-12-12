@@ -66,11 +66,11 @@ module top (
     wire both_ready = ready1 && ready2;
     wire playing = (state == PLAYING);
 
-    logic [4:0] countdown_frames = 5'd0;
+    logic [5:0] countdown_frames = 6'd0;
     logic [1:0] countdown_digit = 2'd3;
 
     // use frames as a measure of time so countdown from 3 2 1 takes about 1.5 sec
-    wire countdown_done = frameTick && (countdown_frames == 5'd29) && (countdown_digit == 2'd1);
+    wire countdown_done = frameTick && (countdown_frames == 6'd59) && (countdown_digit == 2'd1);
 
     logic [5:0] round_frames = 6'd0;
 
@@ -120,16 +120,16 @@ module top (
 
     always_ff @(posedge pixel_clk) begin
         if (system_reset || round_reset) begin
-            countdown_frames <= 5'd0;
+            countdown_frames <= 6'd0;
             countdown_digit <= 2'd3;
         end else if (state == COUNTDOWN && frameTick) begin
-            if (countdown_frames == 5'd29) begin
-                countdown_frames <= 5'd0;
+            if (countdown_frames == 6'd59) begin
+                countdown_frames <= 6'd0;
 
                 if (countdown_digit > 2'd1) 
                     countdown_digit <= countdown_digit - 2'd1;
             end else begin
-            countdown_frames <= countdown_frames + 5'd1;
+            countdown_frames <= countdown_frames + 6'd1;
             end  
         end
     end
@@ -273,8 +273,12 @@ module top (
     wire reset_edge = reset_down && !reset_previous;
 
     // shared reset pulse for both of the games
-    // do it at the end of the frame basically
-    wire match_reset = frameTick && (reset_pending || reset_edge);
+    // registered for pipelining
+    logic match_reset = 1'b0;
+
+    always_ff @(posedge pixel_clk) begin
+        match_reset <= frameTick && (reset_pending || reset_edge);
+    end
     assign system_reset = match_reset;
 
     //remember a reset request until vertical blanking period
@@ -482,8 +486,6 @@ module top (
 
     logic [5:0] lobby_rgb_q;
 
-    wire [3:0] center_digit = (state == RESULTS) ? {2'b00, round_result} : {2'b00, countdown_digit};
-
     wire countdown_ink;
     logic countdown_ink_q;
 
@@ -497,18 +499,26 @@ module top (
     ) countdown_display (
         .column({3'b000, column[9:3]}),
         .row({3'b000, row[9:3]}),
-        .score_bcd(center_digit),
+        .score_bcd({2'b00, countdown_digit}),
         .panel_on(),
         .ink_on(countdown_ink)
     );
 
-    logic result_panel_q;
+    wire result_panel_q;
+    wire result_text_ink_q;
     logic [5:0] result_rgb_q;
+
+    result_banner winner_banner (
+        .pixel_clk(pixel_clk),
+        .column(column),
+        .row(row),
+        .winner(round_result),
+        .panel_on(result_panel_q),
+        .ink_on(result_text_ink_q)
+    );
     
     always_ff @(posedge pixel_clk) begin
         countdown_ink_q <= countdown_ink;
-
-        result_panel_q <= column >= 10'd288 && column < 10'd352 && row >= 10'd192 && row < 10'd288;
 
         case (round_result)
             PLAYER1_WINS: result_rgb_q <= 6'b00_11_11;
@@ -575,12 +585,12 @@ module top (
             else if (divider_q) {scene_red, scene_green, scene_blue} = 6'b11_11_11;
             else if (draw1_on) {scene_red, scene_green, scene_blue} = {dr1, dg1, db1};
             else if (draw2_on) {scene_red, scene_green, scene_blue} = {dr2, dg2, db2};
-            if (state == PLAYING || state == RESULTS) begin
+            if (state == PLAYING) begin
                 if (timer_panel_q) {scene_red, scene_green, scene_blue} = 6'b00_00_00;
                 if (timer_ink_q) {scene_red, scene_green, scene_blue} = (state == RESULTS) ? 6'b11_00_00 : 6'b11_11_11;
             end
             if (state == RESULTS && result_valid && result_panel_q) begin
-                {scene_red, scene_green, scene_blue} = countdown_ink_q ? result_rgb_q : 6'b00_00_00;
+                {scene_red, scene_green, scene_blue} = result_text_ink_q ? result_rgb_q : 6'b00_00_00;
             end
         end
     end

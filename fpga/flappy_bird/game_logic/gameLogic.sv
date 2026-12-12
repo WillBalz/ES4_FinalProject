@@ -123,6 +123,8 @@ module gameLogic #(
 		);
 
 	logic collision = 1'b0;
+	
+	logic pipe_passed = 1'b0;
 
 	// we are pipelining! splitting this calculation across registers
 	// this was previously not working because we were trying to do 
@@ -130,8 +132,11 @@ module gameLogic #(
 	always_ff @(posedge clk) begin
 		if (boot || match_reset || round_reset) begin
 			collision <= 1'b0;
-		end 
-		else collision <= collision_now;
+			pipe_passed <= 1'b0;
+		end else begin 
+			collision <= collision_now;
+			pipe_passed <= (pipeX <= PASS_PIPE_X);
+		end
 	end
 
 	always_comb begin
@@ -219,7 +224,7 @@ module gameLogic #(
 				//award once when bird gets past pipe's right edge
 				// checking pipe_counted to make sure we only award once per pipe
 				// the pipeX update above hasn't taken effect yet
-				if (!pipe_counted && pipeX <= PASS_PIPE_X) begin
+				if (!pipe_counted && pipe_passed) begin
 
 					pipe_counted <= 1;
 

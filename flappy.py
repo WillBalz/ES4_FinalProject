@@ -20,6 +20,7 @@ SOURCES = (
     "fpga/flappy_bird/graphics/flappybird_render.sv",
     "fpga/flappy_bird/graphics/bird_sprite.sv",
     "fpga/flappy_bird/graphics/score_sprite.sv",
+    "fpga/flappy_bird/graphics/result_banner.sv",
     "fpga/digit_drawing/graphics/draw_render.sv",
     "fpga/digit_drawing/graphics/draw_grid_sprite.sv",
     "fpga/digit_drawing/graphics/cursor_sprite.sv",
