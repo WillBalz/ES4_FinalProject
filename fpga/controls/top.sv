@@ -312,6 +312,16 @@ module top (
     // when a button is held ofc, current=1 and previous=1, so it doesn't repeat
     wire [1:0] a_pressed = a_down & ~a_previous;
 
+    wire [1:0] start_down = {
+        buttons2_pixel[4],
+        buttons1_pixel[4]
+    };
+
+    logic [1:0] start_previous = 2'b00;
+    wire [1:0] start_pressed = start_down & ~start_previous;
+
+    always_ff @(posedge pixel_clk) start_previous <= start_down;
+
     always_ff @(posedge pixel_clk) begin
         // always tracking button history
         a_previous <= a_down;
@@ -376,7 +386,7 @@ module top (
             reset_pending <= 1;
     end
 
-    assign continue_requested = continue_pending || (|a_pressed);
+    assign continue_requested = continue_pending || (|start_pressed);
 
     always_ff @(posedge pixel_clk) begin
         if (system_reset ||
@@ -384,7 +394,7 @@ module top (
             continue_pending <= 0;
         end else if (frameTick) begin
             continue_pending <= 0;
-        end else if (|a_pressed) begin
+        end else if (|start_pressed) begin
             continue_pending <= 1;
         end
     end
