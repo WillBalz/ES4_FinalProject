@@ -1,0 +1,23 @@
+# 12 MHz clock input
+set_io clk 18
+
+# VGA sync and ground
+set_io hsync 47
+set_io vsync 46
+set_io gnd 2
+
+# VGA color outputs
+set_io rgb[5] 6
+set_io rgb[4] 44
+set_io rgb[3] 4
+set_io rgb[2] 3
+set_io rgb[1] 48
+set_io rgb[0] 45
+
+# Pixel clock test output
+set_io pll 42
+
+# Difficulty outputs
+set_io difficulty[0] 43
+set_io difficulty[1] 36
+set_io difficulty_valid 28
