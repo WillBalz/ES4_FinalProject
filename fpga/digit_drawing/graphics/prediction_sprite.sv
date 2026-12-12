@@ -1,4 +1,7 @@
-module prediction_sprite (
+module prediction_sprite #(
+    parameter int X_OFFSET = 136,
+    parameter int Y_OFFSET = -10
+) (
     input logic [9:0] column, row,
     input logic [9:0] x_center, y_center,
 
@@ -17,8 +20,8 @@ module prediction_sprite (
 
     // put the predicted digit on the right of the drawing pad
     // we can scale each bitmap pixel to 4x4 screen pixel
-    assign dx = $signed({2'b00, column}) - ($signed({2'b00, x_center}) + 12'sd136);
-    assign dy = $signed({2'b00, row}) - ($signed({2'b00, y_center}) - 12'sd10);
+    assign dx = $signed({2'b00, column}) - ($signed({2'b00, x_center}) + $signed(12'(X_OFFSET)));
+    assign dy = $signed({2'b00, row}) - ($signed({2'b00, y_center}) + $signed(12'(Y_OFFSET)));
 
     always_comb begin
         //same number bitmap

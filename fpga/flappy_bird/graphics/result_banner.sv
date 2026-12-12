@@ -1,4 +1,8 @@
-module result_banner (
+module result_banner #(
+    parameter logic [103:0] WIN_TEXT = "PLAYER 1 WINS",
+    parameter int TEXT_X = 164,
+    parameter int TEXT_Y = 208
+) (
     input logic pixel_clk,
     input logic [9:0] column, row,
 
@@ -9,11 +13,7 @@ module result_banner (
     output wire ink_on
 );
 
-    localparam logic [103:0] WIN_TEXT = "PLAYER 1 WINS";
-    localparam logic [103:0] TIE_TEXT = {"  ",  "TIE GAME",  "  "};
-
-    localparam int TEXT_X = 164;
-    localparam int TEXT_Y = 208;
+    localparam logic [103:0] TIE_TEXT = {"  ", "TIE GAME", "   "};
 
     function automatic logic [34:0] font(input logic [7:0] ch);
         case (ch)
@@ -32,6 +32,7 @@ module result_banner (
             "M": font = 35'b10001_11011_10101_10101_10001_10001_10001;
             "1": font = 35'b00100_01100_00100_00100_00100_00100_01110;
             "2": font = 35'b01110_10001_00001_00010_00100_01000_11111;
+            "D": font = 35'b11110_10001_10001_10001_10001_10001_11110;
             default: font = 35'b0;
         endcase
     endfunction

@@ -3,7 +3,9 @@ module draw_render # (
     parameter int DRAW_WIDTH = 316,
     parameter int DRAW_HEIGHT = 240,
     parameter int CELL_SIZE = 8,
-    parameter int CURSOR_RADIUS = 3
+    parameter int CURSOR_RADIUS = 3,
+    parameter int PREDICTION_X = 136,
+    parameter int PREDICTION_Y = 64
 )  (
     // shared inputs to connect this and flappy bird
     input logic pixel_clk, match_reset, frameTick,
@@ -164,7 +166,10 @@ module draw_render # (
         .cursor_on(cursor_now)
     );
 
-    prediction_sprite result_digit (
+    prediction_sprite #(
+        .X_OFFSET(PREDICTION_X),
+        .Y_OFFSET(PREDICTION_Y)
+    ) result_digit (
         .column(column),
         .row(row),
         .x_center(x_center),
@@ -180,7 +185,7 @@ module draw_render # (
     // so the ram_pixel value and the masks below all refer ot the same screen pixel after the edge
 
     always_ff @(posedge pixel_clk) begin
-        draw_on <= draw_now;
+        draw_on <= draw_now || (visible && prediction_now);
         board_q <= board_now;
 
         // hide ram while clearing or while the image inference owns the read port (inference_active)

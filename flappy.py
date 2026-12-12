@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare the Flappy Bird, drawing, and recognition sources, then run Apio."""
+"""Prepare the complete game sources and memory files, then run Apio."""
 import argparse
 from pathlib import Path
 import shutil
@@ -29,6 +29,15 @@ SOURCES = (
     "fpga/digit_drawing/logic/drawing_recognizer.sv",
     "fpga/neural_net/score_calculator/score_calculator.sv",
     "fpga/neural_net/score_calculator/model_rom.sv",
+    # Math questions and scoring.
+    "fpga/math/Q_Display.sv",
+    "fpga/math/math_round.sv",
+    # Shared font and postgame screens; do not also include bitmap.sv.
+    "fpga/ui/font_rom.sv",
+    "fpga/ui/name_entry.sv",
+    "fpga/ui/leaderboard.sv",
+    "fpga/ui/player_total.sv",
+    "fpga/ui/postgame.sv",
 )
 
 
@@ -36,6 +45,10 @@ SOURCES = (
 MEMORY_FILES = (
     "fpga/neural_net/score_calculator/weights.mem",
     "fpga/neural_net/score_calculator/biases.mem",
+    # Keep these together: all three use the same question ordering.
+    "fpga/math/questions.mem",
+    "fpga/math/answers.mem",
+    "fpga/math/difficulty.mem",
 )
 
 
@@ -65,7 +78,7 @@ def main():
             # copyfile gives changed contents a fresh timestamp for Apio's cache.
             shutil.copyfile(source, target)
             updated += 1
-    print(f"Prepared Flappy Bird, drawing, and recognition project: {BUILD_PROJECT} ({updated} files refreshed)", flush=True)
+    print(f"Prepared complete game project: {BUILD_PROJECT} ({updated} files refreshed)", flush=True)
     if args.command == "prepare":
         return 0
 

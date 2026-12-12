@@ -11,6 +11,7 @@ module flappybird_render # (
 
     input logic round_reset,
     input logic playing,
+    input logic [15:0] total_score_bcd,
 
     input logic [9:0] column,
     input logic [9:0] row,
@@ -99,7 +100,7 @@ module flappybird_render # (
     ) digits (
         .column(local_column[9:0]),
         .row(local_row[9:0]),
-        .score_bcd(score_bcd),
+        .score_bcd(total_score_bcd),
         .panel_on(panel_on),
         .ink_on(ink_on)
     );

@@ -1,2 +1,0 @@
-This folder includes 50 math questions (15 easy, 20 medium, and 15 hard questions). The .mem files are provided and the python program is also provided. .mem files will be read by the 
-systemVerilog. The 50 questions are already shuffled, no need to shuffle again, but they can be picked randomly by SystemVerilog. 
