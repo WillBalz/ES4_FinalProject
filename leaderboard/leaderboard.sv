@@ -34,6 +34,7 @@
     localparam int ROWS = 30;
     localparam int TOP_N = 5;
 
+    // a top 5 player entry, 3 char name and int score
     typedef struct packed {
         logic [17:0] name;
         int          score;
@@ -133,14 +134,18 @@
     // Character cell coordinates (each char is 16x16 pixels)
     logic [5:0] char_col; // 0 -> 39
     logic [4:0] char_row; // 0 -> 29
-    logic [3:0] glyph_row;
+    // glyph is 16x16 grid for a single char
+    logic [3:0] glyph_row; 
     logic [3:0] glyph_col;
     logic       in_bounds;
 
+
     always_comb begin
+        // ensures requested pixel can be reasonably displayed. 
         in_bounds = (pixelX >= 0) && (pixelX < 640) && (pixelY >= 0) && (pixelY < 480);
         char_col  = in_bounds ? 6'(pixelX >> 4) : 6'd0;
         char_row  = in_bounds ? 5'(pixelY >> 4) : 5'd0;
+        // 
         glyph_row = 4'(pixelY[3:0]);
         glyph_col = 4'(pixelX[3:0]);
     end
@@ -148,6 +153,7 @@
     // Map (char_row, char_col) to 7-bit ASCII character
     logic [6:0] rom_ch;
 
+    // use the bitmap to set up and store what the leaderboard screen should look ike
     always_comb begin
         logic [5:0] s_d3, s_d2, s_d1, s_d0;
         int rank_idx;
