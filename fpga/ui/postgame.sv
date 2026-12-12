@@ -39,11 +39,12 @@ module postgame (
     logic player = 0;
     logic second_player = 0;
 
+    // says PLAYER 1 
     localparam logic [55:0] TITLE1 = {
         7'd49, 7'd32, 7'd82, 7'd69,
         7'd89, 7'd65, 7'd76, 7'd80
     };
-
+    // or PLAYER 2
     localparam logic [55:0] TITLE2 = {
         7'd50, 7'd32, 7'd82, 7'd69,
         7'd89, 7'd65, 7'd76, 7'd80
@@ -61,8 +62,6 @@ module postgame (
     wire entry_done;
     wire [5:0] name_rgb3;
 
-    logic [55:0] pending_name = {8{7'd32}};
-
     wire [6:0] name_font_ch;
     wire [3:0] name_font_row;
     wire [6:0] board_font_ch;
@@ -77,9 +76,13 @@ module postgame (
         phase == CHECK_SCORE ||
         phase == RELEASE_BUTTONS;
 
+    // stop editing name as soon as the start has been initiated
+    // the name register holds the name until the leaderboard takes it
+    // so we can save space without an extra 56 bit name register
     wire [7:0] entry_buttons = 
-    name_screen_visible && phase == EDIT_NAME 
-        ? selected_buttons : 8'd0;
+    name_screen_visible && phase == EDIT_NAME && !entry_done
+        ? selected_buttons 
+        : 8'd0;
 
     name_entry keyboard (
         .clk(clk),
@@ -101,7 +104,7 @@ module postgame (
     leaderboard scores (
         .clk(clk),
         .insert(!reset && phase == SUBMIT_SCORE && !board_busy),
-        .name(pending_name),
+        .name(entered_length == 0 ? title : entered_name),
         .score(candidate_score),
         .tag(player ? 2'd2 : 2'd1),
         .clear_tags(reset),
@@ -136,7 +139,6 @@ module postgame (
             saved_score2 <= 0;
             player <= 0;
             second_player <= 0;
-            pending_name <= {8{7'd32}};
         end else begin
             case (phase)
                 IDLE: begin
@@ -166,10 +168,6 @@ module postgame (
 
                 EDIT_NAME: begin
                     if (entry_done) begin
-                        pending_name <= entered_length == 0 
-                            ? title 
-                            : entered_name;
-
                         phase <= SUBMIT_SCORE;
                     end
                 end

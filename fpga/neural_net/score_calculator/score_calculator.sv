@@ -74,6 +74,7 @@ module score_calculator (
         WAIT_BIAS,
         LOAD_BIAS,
         WAIT_WEIGHT,
+        CAPTURE_WEIGHT,
         ADD_WEIGHT,
         FINISH_HIDDEN,
         WAIT_BIAS2,
@@ -89,6 +90,19 @@ module score_calculator (
     // 19 bits cover every possible sum in both layers
     // (layer 1 needs 13 bits, layer 2 needs 17; see fpga/model_format.json)
     logic signed [18:0] accumulator;
+    wire [18:0] addend = 
+        layer2 
+            ? {{2{product[16]}}, product}
+            : {{11{weight_val[7]}}, weight_val};
+    
+    wire [19:0] accumulator_sum;
+
+    ice40_add #(.WIDTH(19)) accumulator_adder (
+        .a(accumulator),
+        .b(addend),
+        .sum(accumulator_sum)
+    );
+    
     logic signed [18:0] best_score;
     logic [3:0] best_digit;
 
@@ -144,14 +158,21 @@ module score_calculator (
                 end
 
                 LOAD_BIAS: begin
-                    // the sum for this hidden unit starts with the affine addition of the bias
+                    // the weight ROM reads the sleected address
                     accumulator <= bias_data;
-                    state <= WAIT_WEIGHT;
+                    state <= CAPTURE_WEIGHT;
                 end
 
                 WAIT_WEIGHT: begin
                     //selected address is read on this clock edge
                     //since model_rom is instantiated here and tied to this clk (like in WAIT_BIAS)
+                    state <= CAPTURE_WEIGHT;
+                end
+
+                CAPTURE_WEIGHT: begin
+                    // rom bank selection finishes before doing calcs
+                    // reuse existing weight_val reg
+                    weight_val <= weight_data;
                     state <= ADD_WEIGHT;
                 end
 
@@ -160,7 +181,7 @@ module score_calculator (
                     //only need to add for pixels that are on. 1 * weight_data = weight_data
                     if (image_pixel)
                         // it's binary multiplication (0 or 1) so we either add 1*weight or do nothing (add 0*weight)
-                        accumulator <= accumulator + weight_data;
+                        accumulator <= accumulator_sum[18:0];
 
                     // last pixel
                     if (pixel === 10'd783) begin
@@ -243,7 +264,7 @@ module score_calculator (
                 end
 
                 ADD_WEIGHT2: begin
-                    accumulator <= accumulator + product;
+                    accumulator <= accumulator_sum[18:0];
 
                     if (j == N_HIDDEN - 1) begin
                         state <= FINISH_DIGIT;

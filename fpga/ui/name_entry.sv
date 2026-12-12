@@ -108,10 +108,16 @@ module name_entry (
 
             // A adds the highlighted character if there's room, B deletes the last one
             if (pressed[BUTTON_A] && len < 8) begin
-                name[len*7 +: 7] <= cursor_char;
+                for (int c = 0; c < 8; c++)
+                    if (len == c)
+                        name[c*7 +: 7] <= cursor_char;
+
                 len <= len + 1'd1;
             end else if (pressed[BUTTON_B] && len != 0) begin
-                name[(len - 1'd1)*7 +: 7] <= SPACE;
+                for (int c = 0; c < 8; c++)
+                    if (len == c + 1)
+                        name[c*7 +: 7] <= SPACE;
+
                 len <= len - 1'd1;
             end
         end

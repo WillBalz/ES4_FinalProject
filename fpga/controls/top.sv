@@ -490,7 +490,12 @@ module top (
     wire [15:0] shared_font_bits;
 
     // don't let players draw against a question that is still loading
-    wire drawing_enabled = playing && math_ready;
+    logic math_ready_q = 0;
+    always_ff @(posedge pixel_clk) begin
+        if (system_reset || round_reset) math_ready_q <= 0;
+        else math_ready_q <= math_ready;
+    end
+    wire drawing_enabled = playing && math_ready_q;
 
     // the fifth bit is the select button which we are going to wire
     // to resetting current drawing pad
@@ -703,7 +708,7 @@ module top (
         .reset(system_reset || round_reset),
         .start(postgame_start),
         .frameTick(frameTick),
-        .name_screen_visible(state == NAME_ENTRY),
+        .name_screen_visible(showing_name_entry),
 
         .final_score1(final_score1),
         .final_score2(final_score2),
@@ -729,8 +734,19 @@ module top (
     // the math part needs it while constructing the questions,
     // the name entry and leaderboard need it while their screen is visible, and
     // the screen changes happen in blanking, which gives the pipelines time to catch up
-    wire showing_postgame =
-        state == NAME_ENTRY || state == LEADERBOARD;
+    logic showing_postgame = 0;
+    logic showing_name_entry = 0;
+
+    always_ff @(posedge pixel_clk) begin
+        if (system_reset) begin
+            showing_postgame <= 0;
+            showing_name_entry <= 0;
+        end else begin
+            showing_postgame <= next_state == NAME_ENTRY || next_state == LEADERBOARD;
+            showing_name_entry <= next_state == NAME_ENTRY;
+        end
+    end
+    
 
     font_rom shared_font (
         .ch(showing_postgame ? postgame_font_ch : math_font_ch),

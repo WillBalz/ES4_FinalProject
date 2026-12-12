@@ -11,699 +11,1057 @@
 //Edited by Adam Folsom
 //Added some standard math signs
 //also decided to change the idx decoder to case, easier for one off
+// heavily modified by william to literally allocate every logic cell manually 
 
-module font_rom (
-    input logic [6:0] ch, // the smaller "channel" that a glyph is in
-    input logic [3:0] row,
-    output logic [15:0] bits
-);
-// Compact glyph index: 0-9 = digits, 10-35 = a-z, 63 = blank
-    logic [5:0] idx;
-
-
-    always_comb begin
-        if (ch >= 7'd48 && ch <= 7'd57) idx = 6'(ch - 7'd48);
-        else if (ch >= 7'd97 && ch <= 7'd122) idx = 6'(ch - 7'd97 + 7'd10);
-        else if (ch >= 7'd65 && ch <= 7'd90) idx = 6'(ch - 7'd65 + 7'd10);
-
-        //Math Symbols
-        else if (ch >= 7'd40 && ch <= 7'd43) idx = 6'(ch - 7'd40 + 7'd36); //()*+ 36-39
-        else if (ch == 7'('1)) idx = 6'd40; //integral sign idx= 40, ascii 1111111
-        else if (ch == 7'd45) idx = 6'd41; // - idx = 41 players
-        else if (ch == 7'd47) idx = 6'd42; // "/" becomes fraction bar idx = 42
-        else if (ch == 7'd61) idx = 6'd43; // '='
-        else if (ch == 7'd94) idx = 6'd44; // '^'
-        else if (ch == 7'd124) idx = 6'd45; // '|'
-        else if (ch == 7'd91) idx = 6'd46; // '['
-        else if (ch == 7'd93) idx = 6'd47; // ']'
-        else if (ch == 7'd46) idx = 6'd48; // '.'
-        else if (ch == 7'd26) idx = 6'd49; // square root
-        else if (ch == 7'd27) idx = 6'd50; // pi
-        else if (ch == 7'd28) idx = 6'd51; // infinity
-        else idx = 6'd63;
-    end
-
-// all of the numbers and lowercase letters are encoded
-// to make more compact can change to just the numbers later on
-    always_comb begin
-        case ({idx, row}) //16 * idx + row
-            10'd2: bits = 16'h07e0; // '0' row 2
-            10'd3: bits = 16'h0ff0; // '0' row 3
-            10'd4: bits = 16'h1c38; // '0' row 4
-            10'd5: bits = 16'h1818; // '0' row 5
-            10'd6: bits = 16'h1878; // '0' row 6
-            10'd7: bits = 16'h18f8; // '0' row 7
-            10'd8: bits = 16'h19d8; // '0' row 8
-            10'd9: bits = 16'h1b98; // '0' row 9
-            10'd10: bits = 16'h1f18; // '0' row 10
-            10'd11: bits = 16'h1e18; // '0' row 11
-            10'd12: bits = 16'h1818; // '0' row 12
-            10'd13: bits = 16'h1c38; // '0' row 13
-            10'd14: bits = 16'h0ff0; // '0' row 14
-            10'd15: bits = 16'h07e0; // '0' row 15
-            10'd18: bits = 16'h0180; // '1' row 2
-            10'd19: bits = 16'h0380; // '1' row 3
-            10'd20: bits = 16'h0780; // '1' row 4
-            10'd21: bits = 16'h0780; // '1' row 5
-            10'd22: bits = 16'h0180; // '1' row 6
-            10'd23: bits = 16'h0180; // '1' row 7
-            10'd24: bits = 16'h0180; // '1' row 8
-            10'd25: bits = 16'h0180; // '1' row 9
-            10'd26: bits = 16'h0180; // '1' row 10
-            10'd27: bits = 16'h0180; // '1' row 11
-            10'd28: bits = 16'h0180; // '1' row 12
-            10'd29: bits = 16'h0180; // '1' row 13
-            10'd30: bits = 16'h07e0; // '1' row 14
-            10'd31: bits = 16'h07e0; // '1' row 15
-            10'd34: bits = 16'h07e0; // '2' row 2
-            10'd35: bits = 16'h0ff0; // '2' row 3
-            10'd36: bits = 16'h1c38; // '2' row 4
-            10'd37: bits = 16'h1818; // '2' row 5
-            10'd38: bits = 16'h0018; // '2' row 6
-            10'd39: bits = 16'h0038; // '2' row 7
-            10'd40: bits = 16'h07f0; // '2' row 8
-            10'd41: bits = 16'h0fe0; // '2' row 9
-            10'd42: bits = 16'h1c00; // '2' row 10
-            10'd43: bits = 16'h1800; // '2' row 11
-            10'd44: bits = 16'h1800; // '2' row 12
-            10'd45: bits = 16'h1800; // '2' row 13
-            10'd46: bits = 16'h1ff8; // '2' row 14
-            10'd47: bits = 16'h1ff8; // '2' row 15
-            10'd50: bits = 16'h07e0; // '3' row 2
-            10'd51: bits = 16'h0ff0; // '3' row 3
-            10'd52: bits = 16'h1c38; // '3' row 4
-            10'd53: bits = 16'h1818; // '3' row 5
-            10'd54: bits = 16'h0018; // '3' row 6
-            10'd55: bits = 16'h0038; // '3' row 7
-            10'd56: bits = 16'h01f0; // '3' row 8
-            10'd57: bits = 16'h01f0; // '3' row 9
-            10'd58: bits = 16'h0038; // '3' row 10
-            10'd59: bits = 16'h0018; // '3' row 11
-            10'd60: bits = 16'h1818; // '3' row 12
-            10'd61: bits = 16'h1c38; // '3' row 13
-            10'd62: bits = 16'h0ff0; // '3' row 14
-            10'd63: bits = 16'h07e0; // '3' row 15
-            10'd66: bits = 16'h0060; // '4' row 2
-            10'd67: bits = 16'h00e0; // '4' row 3
-            10'd68: bits = 16'h01e0; // '4' row 4
-            10'd69: bits = 16'h03e0; // '4' row 5
-            10'd70: bits = 16'h0760; // '4' row 6
-            10'd71: bits = 16'h0e60; // '4' row 7
-            10'd72: bits = 16'h1c60; // '4' row 8
-            10'd73: bits = 16'h1860; // '4' row 9
-            10'd74: bits = 16'h1ff8; // '4' row 10
-            10'd75: bits = 16'h1ff8; // '4' row 11
-            10'd76: bits = 16'h0060; // '4' row 12
-            10'd77: bits = 16'h0060; // '4' row 13
-            10'd78: bits = 16'h0060; // '4' row 14
-            10'd79: bits = 16'h0060; // '4' row 15
-            10'd82: bits = 16'h1ff8; // '5' row 2
-            10'd83: bits = 16'h1ff8; // '5' row 3
-            10'd84: bits = 16'h1800; // '5' row 4
-            10'd85: bits = 16'h1800; // '5' row 5
-            10'd86: bits = 16'h1fe0; // '5' row 6
-            10'd87: bits = 16'h1ff0; // '5' row 7
-            10'd88: bits = 16'h0038; // '5' row 8
-            10'd89: bits = 16'h0018; // '5' row 9
-            10'd90: bits = 16'h0018; // '5' row 10
-            10'd91: bits = 16'h0018; // '5' row 11
-            10'd92: bits = 16'h1818; // '5' row 12
-            10'd93: bits = 16'h1c38; // '5' row 13
-            10'd94: bits = 16'h0ff0; // '5' row 14
-            10'd95: bits = 16'h07e0; // '5' row 15
-            10'd98: bits = 16'h07e0; // '6' row 2
-            10'd99: bits = 16'h0ff0; // '6' row 3
-            10'd100: bits = 16'h1c38; // '6' row 4
-            10'd101: bits = 16'h1818; // '6' row 5
-            10'd102: bits = 16'h1800; // '6' row 6
-            10'd103: bits = 16'h1800; // '6' row 7
-            10'd104: bits = 16'h1fe0; // '6' row 8
-            10'd105: bits = 16'h1ff0; // '6' row 9
-            10'd106: bits = 16'h1838; // '6' row 10
-            10'd107: bits = 16'h1818; // '6' row 11
-            10'd108: bits = 16'h1818; // '6' row 12
-            10'd109: bits = 16'h1c38; // '6' row 13
-            10'd110: bits = 16'h0ff0; // '6' row 14
-            10'd111: bits = 16'h07e0; // '6' row 15
-            10'd114: bits = 16'h1ff8; // '7' row 2
-            10'd115: bits = 16'h1ff8; // '7' row 3
-            10'd116: bits = 16'h0018; // '7' row 4
-            10'd117: bits = 16'h0018; // '7' row 5
-            10'd118: bits = 16'h0038; // '7' row 6
-            10'd119: bits = 16'h0070; // '7' row 7
-            10'd120: bits = 16'h00e0; // '7' row 8
-            10'd121: bits = 16'h01c0; // '7' row 9
-            10'd122: bits = 16'h0180; // '7' row 10
-            10'd123: bits = 16'h0180; // '7' row 11
-            10'd124: bits = 16'h0180; // '7' row 12
-            10'd125: bits = 16'h0180; // '7' row 13
-            10'd126: bits = 16'h0180; // '7' row 14
-            10'd127: bits = 16'h0180; // '7' row 15
-            10'd130: bits = 16'h07e0; // '8' row 2
-            10'd131: bits = 16'h0ff0; // '8' row 3
-            10'd132: bits = 16'h1c38; // '8' row 4
-            10'd133: bits = 16'h1818; // '8' row 5
-            10'd134: bits = 16'h1818; // '8' row 6
-            10'd135: bits = 16'h1c38; // '8' row 7
-            10'd136: bits = 16'h0ff0; // '8' row 8
-            10'd137: bits = 16'h0ff0; // '8' row 9
-            10'd138: bits = 16'h1c38; // '8' row 10
-            10'd139: bits = 16'h1818; // '8' row 11
-            10'd140: bits = 16'h1818; // '8' row 12
-            10'd141: bits = 16'h1c38; // '8' row 13
-            10'd142: bits = 16'h0ff0; // '8' row 14
-            10'd143: bits = 16'h07e0; // '8' row 15
-            10'd146: bits = 16'h07e0; // '9' row 2
-            10'd147: bits = 16'h0ff0; // '9' row 3
-            10'd148: bits = 16'h1c38; // '9' row 4
-            10'd149: bits = 16'h1818; // '9' row 5
-            10'd150: bits = 16'h1818; // '9' row 6
-            10'd151: bits = 16'h1c18; // '9' row 7
-            10'd152: bits = 16'h0ff8; // '9' row 8
-            10'd153: bits = 16'h07f8; // '9' row 9
-            10'd154: bits = 16'h0018; // '9' row 10
-            10'd155: bits = 16'h0018; // '9' row 11
-            10'd156: bits = 16'h1818; // '9' row 12
-            10'd157: bits = 16'h1c38; // '9' row 13
-            10'd158: bits = 16'h0ff0; // '9' row 14
-            10'd159: bits = 16'h07e0; // '9' row 15
-            10'd164: bits = 16'h07e0; // 'a' row 4
-            10'd165: bits = 16'h07f0; // 'a' row 5
-            10'd166: bits = 16'h0038; // 'a' row 6
-            10'd167: bits = 16'h0018; // 'a' row 7
-            10'd168: bits = 16'h07d8; // 'a' row 8
-            10'd169: bits = 16'h0ff8; // 'a' row 9
-            10'd170: bits = 16'h1c38; // 'a' row 10
-            10'd171: bits = 16'h1818; // 'a' row 11
-            10'd172: bits = 16'h1818; // 'a' row 12
-            10'd173: bits = 16'h1c38; // 'a' row 13
-            10'd174: bits = 16'h0ff8; // 'a' row 14
-            10'd175: bits = 16'h07d8; // 'a' row 15
-            10'd178: bits = 16'h1800; // 'b' row 2
-            10'd179: bits = 16'h1800; // 'b' row 3
-            10'd180: bits = 16'h1800; // 'b' row 4
-            10'd181: bits = 16'h19c0; // 'b' row 5
-            10'd182: bits = 16'h1be0; // 'b' row 6
-            10'd183: bits = 16'h1f70; // 'b' row 7
-            10'd184: bits = 16'h1e38; // 'b' row 8
-            10'd185: bits = 16'h1c18; // 'b' row 9
-            10'd186: bits = 16'h1c18; // 'b' row 10
-            10'd187: bits = 16'h1c18; // 'b' row 11
-            10'd188: bits = 16'h1e38; // 'b' row 12
-            10'd189: bits = 16'h1f70; // 'b' row 13
-            10'd190: bits = 16'h1be0; // 'b' row 14
-            10'd191: bits = 16'h19c0; // 'b' row 15
-            10'd197: bits = 16'h07e0; // 'c' row 5
-            10'd198: bits = 16'h0ff0; // 'c' row 6
-            10'd199: bits = 16'h1c38; // 'c' row 7
-            10'd200: bits = 16'h1818; // 'c' row 8
-            10'd201: bits = 16'h1800; // 'c' row 9
-            10'd202: bits = 16'h1800; // 'c' row 10
-            10'd203: bits = 16'h1800; // 'c' row 11
-            10'd204: bits = 16'h1818; // 'c' row 12
-            10'd205: bits = 16'h1c38; // 'c' row 13
-            10'd206: bits = 16'h0ff0; // 'c' row 14
-            10'd207: bits = 16'h07e0; // 'c' row 15
-            10'd210: bits = 16'h0018; // 'd' row 2
-            10'd211: bits = 16'h0018; // 'd' row 3
-            10'd212: bits = 16'h0018; // 'd' row 4
-            10'd213: bits = 16'h0398; // 'd' row 5
-            10'd214: bits = 16'h07d8; // 'd' row 6
-            10'd215: bits = 16'h0ef8; // 'd' row 7
-            10'd216: bits = 16'h1c78; // 'd' row 8
-            10'd217: bits = 16'h1838; // 'd' row 9
-            10'd218: bits = 16'h1838; // 'd' row 10
-            10'd219: bits = 16'h1838; // 'd' row 11
-            10'd220: bits = 16'h1c78; // 'd' row 12
-            10'd221: bits = 16'h0ef8; // 'd' row 13
-            10'd222: bits = 16'h07d8; // 'd' row 14
-            10'd223: bits = 16'h0398; // 'd' row 15
-            10'd229: bits = 16'h07e0; // 'e' row 5
-            10'd230: bits = 16'h0ff0; // 'e' row 6
-            10'd231: bits = 16'h1c38; // 'e' row 7
-            10'd232: bits = 16'h1818; // 'e' row 8
-            10'd233: bits = 16'h1ff8; // 'e' row 9
-            10'd234: bits = 16'h1ff0; // 'e' row 10
-            10'd235: bits = 16'h1800; // 'e' row 11
-            10'd236: bits = 16'h1800; // 'e' row 12
-            10'd237: bits = 16'h1c38; // 'e' row 13
-            10'd238: bits = 16'h0ff0; // 'e' row 14
-            10'd239: bits = 16'h07e0; // 'e' row 15
-            10'd242: bits = 16'h00f0; // 'f' row 2
-            10'd243: bits = 16'h01f0; // 'f' row 3
-            10'd244: bits = 16'h0180; // 'f' row 4
-            10'd245: bits = 16'h0ff0; // 'f' row 5
-            10'd246: bits = 16'h0ff0; // 'f' row 6
-            10'd247: bits = 16'h0180; // 'f' row 7
-            10'd248: bits = 16'h0180; // 'f' row 8
-            10'd249: bits = 16'h0180; // 'f' row 9
-            10'd250: bits = 16'h0180; // 'f' row 10
-            10'd251: bits = 16'h0180; // 'f' row 11
-            10'd252: bits = 16'h0180; // 'f' row 12
-            10'd253: bits = 16'h0180; // 'f' row 13
-            10'd254: bits = 16'h0180; // 'f' row 14
-            10'd255: bits = 16'h0180; // 'f' row 15
-            10'd260: bits = 16'h07e0; // 'g' row 4
-            10'd261: bits = 16'h0ff0; // 'g' row 5
-            10'd262: bits = 16'h1c38; // 'g' row 6
-            10'd263: bits = 16'h1818; // 'g' row 7
-            10'd264: bits = 16'h1c38; // 'g' row 8
-            10'd265: bits = 16'h0ff8; // 'g' row 9
-            10'd266: bits = 16'h07d8; // 'g' row 10
-            10'd267: bits = 16'h0018; // 'g' row 11
-            10'd268: bits = 16'h0018; // 'g' row 12
-            10'd269: bits = 16'h0c38; // 'g' row 13
-            10'd270: bits = 16'h0ff0; // 'g' row 14
-            10'd271: bits = 16'h07e0; // 'g' row 15
-            10'd274: bits = 16'h1800; // 'h' row 2
-            10'd275: bits = 16'h1800; // 'h' row 3
-            10'd276: bits = 16'h1800; // 'h' row 4
-            10'd277: bits = 16'h19c0; // 'h' row 5
-            10'd278: bits = 16'h1be0; // 'h' row 6
-            10'd279: bits = 16'h1f70; // 'h' row 7
-            10'd280: bits = 16'h1e38; // 'h' row 8
-            10'd281: bits = 16'h1c18; // 'h' row 9
-            10'd282: bits = 16'h1818; // 'h' row 10
-            10'd283: bits = 16'h1818; // 'h' row 11
-            10'd284: bits = 16'h1818; // 'h' row 12
-            10'd285: bits = 16'h1818; // 'h' row 13
-            10'd286: bits = 16'h1818; // 'h' row 14
-            10'd287: bits = 16'h1818; // 'h' row 15
-            10'd291: bits = 16'h0180; // 'i' row 3
-            10'd292: bits = 16'h0180; // 'i' row 4
-            10'd295: bits = 16'h0780; // 'i' row 7
-            10'd296: bits = 16'h0780; // 'i' row 8
-            10'd297: bits = 16'h0180; // 'i' row 9
-            10'd298: bits = 16'h0180; // 'i' row 10
-            10'd299: bits = 16'h0180; // 'i' row 11
-            10'd300: bits = 16'h0180; // 'i' row 12
-            10'd301: bits = 16'h01c0; // 'i' row 13
-            10'd302: bits = 16'h00e0; // 'i' row 14
-            10'd303: bits = 16'h0060; // 'i' row 15
-            10'd305: bits = 16'h0060; // 'j' row 1
-            10'd306: bits = 16'h0060; // 'j' row 2
-            10'd309: bits = 16'h01e0; // 'j' row 5
-            10'd310: bits = 16'h01e0; // 'j' row 6
-            10'd311: bits = 16'h0060; // 'j' row 7
-            10'd312: bits = 16'h0060; // 'j' row 8
-            10'd313: bits = 16'h0060; // 'j' row 9
-            10'd314: bits = 16'h0060; // 'j' row 10
-            10'd315: bits = 16'h0060; // 'j' row 11
-            10'd316: bits = 16'h0060; // 'j' row 12
-            10'd317: bits = 16'h00e0; // 'j' row 13
-            10'd318: bits = 16'h07c0; // 'j' row 14
-            10'd319: bits = 16'h0780; // 'j' row 15
-            10'd322: bits = 16'h1800; // 'k' row 2
-            10'd323: bits = 16'h1800; // 'k' row 3
-            10'd324: bits = 16'h1800; // 'k' row 4
-            10'd325: bits = 16'h1818; // 'k' row 5
-            10'd326: bits = 16'h1838; // 'k' row 6
-            10'd327: bits = 16'h1870; // 'k' row 7
-            10'd328: bits = 16'h18e0; // 'k' row 8
-            10'd329: bits = 16'h19c0; // 'k' row 9
-            10'd330: bits = 16'h1b80; // 'k' row 10
-            10'd331: bits = 16'h1fc0; // 'k' row 11
-            10'd332: bits = 16'h1ee0; // 'k' row 12
-            10'd333: bits = 16'h1c70; // 'k' row 13
-            10'd334: bits = 16'h1838; // 'k' row 14
-            10'd335: bits = 16'h1818; // 'k' row 15
-            10'd338: bits = 16'h0180; // 'l' row 2
-            10'd339: bits = 16'h0180; // 'l' row 3
-            10'd340: bits = 16'h0180; // 'l' row 4
-            10'd341: bits = 16'h0180; // 'l' row 5
-            10'd342: bits = 16'h0180; // 'l' row 6
-            10'd343: bits = 16'h0180; // 'l' row 7
-            10'd344: bits = 16'h0180; // 'l' row 8
-            10'd345: bits = 16'h0180; // 'l' row 9
-            10'd346: bits = 16'h0180; // 'l' row 10
-            10'd347: bits = 16'h0180; // 'l' row 11
-            10'd348: bits = 16'h0180; // 'l' row 12
-            10'd349: bits = 16'h0180; // 'l' row 13
-            10'd350: bits = 16'h0180; // 'l' row 14
-            10'd351: bits = 16'h0180; // 'l' row 15
-            10'd357: bits = 16'h1be0; // 'm' row 5
-            10'd358: bits = 16'h1ff0; // 'm' row 6
-            10'd359: bits = 16'h1db8; // 'm' row 7
-            10'd360: bits = 16'h1998; // 'm' row 8
-            10'd361: bits = 16'h1998; // 'm' row 9
-            10'd362: bits = 16'h1998; // 'm' row 10
-            10'd363: bits = 16'h1998; // 'm' row 11
-            10'd364: bits = 16'h1998; // 'm' row 12
-            10'd365: bits = 16'h1998; // 'm' row 13
-            10'd366: bits = 16'h1998; // 'm' row 14
-            10'd367: bits = 16'h1998; // 'm' row 15
-            10'd373: bits = 16'h1be0; // 'n' row 5
-            10'd374: bits = 16'h1ff0; // 'n' row 6
-            10'd375: bits = 16'h1c38; // 'n' row 7
-            10'd376: bits = 16'h1818; // 'n' row 8
-            10'd377: bits = 16'h1818; // 'n' row 9
-            10'd378: bits = 16'h1818; // 'n' row 10
-            10'd379: bits = 16'h1818; // 'n' row 11
-            10'd380: bits = 16'h1818; // 'n' row 12
-            10'd381: bits = 16'h1818; // 'n' row 13
-            10'd382: bits = 16'h1818; // 'n' row 14
-            10'd383: bits = 16'h1818; // 'n' row 15
-            10'd389: bits = 16'h07e0; // 'o' row 5
-            10'd390: bits = 16'h0ff0; // 'o' row 6
-            10'd391: bits = 16'h1c38; // 'o' row 7
-            10'd392: bits = 16'h1818; // 'o' row 8
-            10'd393: bits = 16'h1818; // 'o' row 9
-            10'd394: bits = 16'h1818; // 'o' row 10
-            10'd395: bits = 16'h1818; // 'o' row 11
-            10'd396: bits = 16'h1818; // 'o' row 12
-            10'd397: bits = 16'h1c38; // 'o' row 13
-            10'd398: bits = 16'h0ff0; // 'o' row 14
-            10'd399: bits = 16'h07e0; // 'o' row 15
-            10'd404: bits = 16'h1be0; // 'p' row 4
-            10'd405: bits = 16'h1ff0; // 'p' row 5
-            10'd406: bits = 16'h1e38; // 'p' row 6
-            10'd407: bits = 16'h1c18; // 'p' row 7
-            10'd408: bits = 16'h1c18; // 'p' row 8
-            10'd409: bits = 16'h1c18; // 'p' row 9
-            10'd410: bits = 16'h1e38; // 'p' row 10
-            10'd411: bits = 16'h1ff0; // 'p' row 11
-            10'd412: bits = 16'h1be0; // 'p' row 12
-            10'd413: bits = 16'h1800; // 'p' row 13
-            10'd414: bits = 16'h1800; // 'p' row 14
-            10'd415: bits = 16'h1800; // 'p' row 15
-            10'd420: bits = 16'h07d8; // 'q' row 4
-            10'd421: bits = 16'h0ff8; // 'q' row 5
-            10'd422: bits = 16'h1c78; // 'q' row 6
-            10'd423: bits = 16'h1838; // 'q' row 7
-            10'd424: bits = 16'h1838; // 'q' row 8
-            10'd425: bits = 16'h1838; // 'q' row 9
-            10'd426: bits = 16'h1c78; // 'q' row 10
-            10'd427: bits = 16'h0ff8; // 'q' row 11
-            10'd428: bits = 16'h07b8; // 'q' row 12
-            10'd429: bits = 16'h0018; // 'q' row 13
-            10'd430: bits = 16'h0018; // 'q' row 14
-            10'd431: bits = 16'h0018; // 'q' row 15
-            10'd437: bits = 16'h19e0; // 'r' row 5
-            10'd438: bits = 16'h1bf0; // 'r' row 6
-            10'd439: bits = 16'h1f38; // 'r' row 7
-            10'd440: bits = 16'h1e18; // 'r' row 8
-            10'd441: bits = 16'h1c00; // 'r' row 9
-            10'd442: bits = 16'h1800; // 'r' row 10
-            10'd443: bits = 16'h1800; // 'r' row 11
-            10'd444: bits = 16'h1800; // 'r' row 12
-            10'd445: bits = 16'h1800; // 'r' row 13
-            10'd446: bits = 16'h1800; // 'r' row 14
-            10'd447: bits = 16'h1800; // 'r' row 15
-            10'd453: bits = 16'h07e0; // 's' row 5
-            10'd454: bits = 16'h0ff0; // 's' row 6
-            10'd455: bits = 16'h1c38; // 's' row 7
-            10'd456: bits = 16'h1c18; // 's' row 8
-            10'd457: bits = 16'h0f80; // 's' row 9
-            10'd458: bits = 16'h03e0; // 's' row 10
-            10'd459: bits = 16'h00f0; // 's' row 11
-            10'd460: bits = 16'h1838; // 's' row 12
-            10'd461: bits = 16'h1c38; // 's' row 13
-            10'd462: bits = 16'h0ff0; // 's' row 14
-            10'd463: bits = 16'h07e0; // 's' row 15
-            10'd466: bits = 16'h0180; // 't' row 2
-            10'd467: bits = 16'h0180; // 't' row 3
-            10'd468: bits = 16'h0180; // 't' row 4
-            10'd469: bits = 16'h07e0; // 't' row 5
-            10'd470: bits = 16'h07e0; // 't' row 6
-            10'd471: bits = 16'h0180; // 't' row 7
-            10'd472: bits = 16'h0180; // 't' row 8
-            10'd473: bits = 16'h0180; // 't' row 9
-            10'd474: bits = 16'h0180; // 't' row 10
-            10'd475: bits = 16'h0180; // 't' row 11
-            10'd476: bits = 16'h0180; // 't' row 12
-            10'd477: bits = 16'h01c0; // 't' row 13
-            10'd478: bits = 16'h00e0; // 't' row 14
-            10'd479: bits = 16'h0060; // 't' row 15
-            10'd485: bits = 16'h1818; // 'u' row 5
-            10'd486: bits = 16'h1818; // 'u' row 6
-            10'd487: bits = 16'h1818; // 'u' row 7
-            10'd488: bits = 16'h1818; // 'u' row 8
-            10'd489: bits = 16'h1818; // 'u' row 9
-            10'd490: bits = 16'h1818; // 'u' row 10
-            10'd491: bits = 16'h1818; // 'u' row 11
-            10'd492: bits = 16'h1818; // 'u' row 12
-            10'd493: bits = 16'h1c38; // 'u' row 13
-            10'd494: bits = 16'h0ff0; // 'u' row 14
-            10'd495: bits = 16'h07e0; // 'u' row 15
-            10'd501: bits = 16'h1818; // 'v' row 5
-            10'd502: bits = 16'h1818; // 'v' row 6
-            10'd503: bits = 16'h1818; // 'v' row 7
-            10'd504: bits = 16'h1818; // 'v' row 8
-            10'd505: bits = 16'h1818; // 'v' row 9
-            10'd506: bits = 16'h1818; // 'v' row 10
-            10'd507: bits = 16'h1c38; // 'v' row 11
-            10'd508: bits = 16'h0e70; // 'v' row 12
-            10'd509: bits = 16'h07e0; // 'v' row 13
-            10'd510: bits = 16'h03c0; // 'v' row 14
-            10'd511: bits = 16'h0180; // 'v' row 15
-            10'd517: bits = 16'h1818; // 'w' row 5
-            10'd518: bits = 16'h1818; // 'w' row 6
-            10'd519: bits = 16'h1818; // 'w' row 7
-            10'd520: bits = 16'h1818; // 'w' row 8
-            10'd521: bits = 16'h1998; // 'w' row 9
-            10'd522: bits = 16'h1998; // 'w' row 10
-            10'd523: bits = 16'h1998; // 'w' row 11
-            10'd524: bits = 16'h1998; // 'w' row 12
-            10'd525: bits = 16'h1db8; // 'w' row 13
-            10'd526: bits = 16'h0ff0; // 'w' row 14
-            10'd527: bits = 16'h0660; // 'w' row 15
-            10'd533: bits = 16'h1818; // 'x' row 5
-            10'd534: bits = 16'h1c38; // 'x' row 6
-            10'd535: bits = 16'h0e70; // 'x' row 7
-            10'd536: bits = 16'h07e0; // 'x' row 8
-            10'd537: bits = 16'h03c0; // 'x' row 9
-            10'd538: bits = 16'h0180; // 'x' row 10
-            10'd539: bits = 16'h03c0; // 'x' row 11
-            10'd540: bits = 16'h07e0; // 'x' row 12
-            10'd541: bits = 16'h0e70; // 'x' row 13
-            10'd542: bits = 16'h1c38; // 'x' row 14
-            10'd543: bits = 16'h1818; // 'x' row 15
-            10'd548: bits = 16'h1818; // 'y' row 4
-            10'd549: bits = 16'h1818; // 'y' row 5
-            10'd550: bits = 16'h1838; // 'y' row 6
-            10'd551: bits = 16'h1838; // 'y' row 7
-            10'd552: bits = 16'h1878; // 'y' row 8
-            10'd553: bits = 16'h1cf8; // 'y' row 9
-            10'd554: bits = 16'h0fd8; // 'y' row 10
-            10'd555: bits = 16'h0798; // 'y' row 11
-            10'd556: bits = 16'h0018; // 'y' row 12
-            10'd557: bits = 16'h0038; // 'y' row 13
-            10'd558: bits = 16'h07f0; // 'y' row 14
-            10'd559: bits = 16'h07e0; // 'y' row 15
-            10'd565: bits = 16'h1ff8; // 'z' row 5
-            10'd566: bits = 16'h1ff8; // 'z' row 6
-            10'd567: bits = 16'h0038; // 'z' row 7
-            10'd568: bits = 16'h0070; // 'z' row 8
-            10'd569: bits = 16'h00e0; // 'z' row 9
-            10'd570: bits = 16'h01c0; // 'z' row 10
-            10'd571: bits = 16'h0380; // 'z' row 11
-            10'd572: bits = 16'h0700; // 'z' row 12
-            10'd573: bits = 16'h0e00; // 'z' row 13
-            10'd574: bits = 16'h1ff8; // 'z' row 14
-            10'd575: bits = 16'h1ff8; // 'z' row 15
-            //Start of Adam's math symbols
-            // '(' : idx 36, addr 576-591
-            10'd576: bits = 16'h0000; // '(' row 0
-            10'd577: bits = 16'h0000; // '(' row 1
-            10'd578: bits = 16'h0060; // '(' row 2
-            10'd579: bits = 16'h00c0; // '(' row 3
-            10'd580: bits = 16'h0180; // '(' row 4
-            10'd581: bits = 16'h0180; // '(' row 5
-            10'd582: bits = 16'h0300; // '(' row 6
-            10'd583: bits = 16'h0300; // '(' row 7
-            10'd584: bits = 16'h0300; // '(' row 8
-            10'd585: bits = 16'h0300; // '(' row 9
-            10'd586: bits = 16'h0300; // '(' row 10
-            10'd587: bits = 16'h0300; // '(' row 11
-            10'd588: bits = 16'h0180; // '(' row 12
-            10'd589: bits = 16'h0180; // '(' row 13
-            10'd590: bits = 16'h00c0; // '(' row 14
-            10'd591: bits = 16'h0060; // '(' row 15
-            // ')' : idx 37, addr 592-607
-            10'd592: bits = 16'h0000; // ')' row 0
-            10'd593: bits = 16'h0000; // ')' row 1
-            10'd594: bits = 16'h0600; // ')' row 2
-            10'd595: bits = 16'h0300; // ')' row 3
-            10'd596: bits = 16'h0180; // ')' row 4
-            10'd597: bits = 16'h0180; // ')' row 5
-            10'd598: bits = 16'h00c0; // ')' row 6
-            10'd599: bits = 16'h00c0; // ')' row 7
-            10'd600: bits = 16'h00c0; // ')' row 8
-            10'd601: bits = 16'h00c0; // ')' row 9
-            10'd602: bits = 16'h00c0; // ')' row 10
-            10'd603: bits = 16'h00c0; // ')' row 11
-            10'd604: bits = 16'h0180; // ')' row 12
-            10'd605: bits = 16'h0180; // ')' row 13
-            10'd606: bits = 16'h0300; // ')' row 14
-            10'd607: bits = 16'h0600; // ')' row 15
-            // '*' : idx 38, addr 608-623
-            10'd608: bits = 16'h0000; // '*' row 0
-            10'd609: bits = 16'h0000; // '*' row 1
-            10'd610: bits = 16'h0000; // '*' row 2
-            10'd611: bits = 16'h0000; // '*' row 3
-            10'd612: bits = 16'h0000; // '*' row 4
-            10'd613: bits = 16'h0180; // '*' row 5
-            10'd614: bits = 16'h0180; // '*' row 6
-            10'd615: bits = 16'h1998; // '*' row 7
-            10'd616: bits = 16'h1998; // '*' row 8
-            10'd617: bits = 16'h07e0; // '*' row 9
-            10'd618: bits = 16'h07e0; // '*' row 10
-            10'd619: bits = 16'h1998; // '*' row 11
-            10'd620: bits = 16'h1998; // '*' row 12
-            10'd621: bits = 16'h0180; // '*' row 13
-            10'd622: bits = 16'h0180; // '*' row 14
-            10'd623: bits = 16'h0000; // '*' row 15
-            // '+' : idx 39, addr 624-639
-            10'd624: bits = 16'h0000; // '+' row 0
-            10'd625: bits = 16'h0000; // '+' row 1
-            10'd626: bits = 16'h0000; // '+' row 2
-            10'd627: bits = 16'h0000; // '+' row 3
-            10'd628: bits = 16'h0000; // '+' row 4
-            10'd629: bits = 16'h0180; // '+' row 5
-            10'd630: bits = 16'h0180; // '+' row 6
-            10'd631: bits = 16'h0180; // '+' row 7
-            10'd632: bits = 16'h0180; // '+' row 8
-            10'd633: bits = 16'h1ff8; // '+' row 9
-            10'd634: bits = 16'h1ff8; // '+' row 10
-            10'd635: bits = 16'h0180; // '+' row 11
-            10'd636: bits = 16'h0180; // '+' row 12
-            10'd637: bits = 16'h0180; // '+' row 13
-            10'd638: bits = 16'h0180; // '+' row 14
-            10'd639: bits = 16'h0000; // '+' row 15
-            // integral : idx 40, addr 640-655
-            10'd640: bits = 16'h0070; // integral row 0
-            10'd641: bits = 16'h00d8; // integral row 1
-            10'd642: bits = 16'h00c0; // integral row 2
-            10'd643: bits = 16'h0180; // integral row 3
-            10'd644: bits = 16'h0180; // integral row 4
-            10'd645: bits = 16'h0180; // integral row 5
-            10'd646: bits = 16'h0180; // integral row 6
-            10'd647: bits = 16'h0180; // integral row 7
-            10'd648: bits = 16'h0180; // integral row 8
-            10'd649: bits = 16'h0180; // integral row 9
-            10'd650: bits = 16'h0180; // integral row 10
-            10'd651: bits = 16'h0180; // integral row 11
-            10'd652: bits = 16'h0180; // integral row 12
-            10'd653: bits = 16'h0300; // integral row 13
-            10'd654: bits = 16'h1b00; // integral row 14
-            10'd655: bits = 16'h0e00; // integral row 15
-            // - : idx 41, '-' ch 45, addr 656-671
-            10'd665: bits = 16'h1ff8; // '-' row 9
-            10'd666: bits = 16'h1ff8; // '-' row 10
-            // Inline division uses a slash, rather than a fraction bar.
-            10'd674: bits = 16'h0030;
-            10'd675: bits = 16'h0060;
-            10'd676: bits = 16'h0060;
-            10'd677: bits = 16'h00c0;
-            10'd678: bits = 16'h0180;
-            10'd679: bits = 16'h0180;
-            10'd680: bits = 16'h0300;
-            10'd681: bits = 16'h0600;
-            10'd682: bits = 16'h0600;
-            10'd683: bits = 16'h0c00;
-            10'd684: bits = 16'h1800;
-            10'd685: bits = 16'h1800;
-            10'd686: bits = 16'h3000;
-            // = : idx 43, '=' ch 61, addr 688-703
-            10'd695: bits = 16'h1ff8; // = row 7
-            10'd696: bits = 16'h1ff8; // = row 8
-            10'd699: bits = 16'h1ff8; // = row 11
-            10'd700: bits = 16'h1ff8; // = row 12
-            // ^ : idx 44, '^' ch 94, addr 704-719
-            10'd706: bits = 16'h0180; // ^ row 2
-            10'd707: bits = 16'h03c0; // ^ row 3
-            10'd708: bits = 16'h0660; // ^ row 4
-            10'd709: bits = 16'h0c30; // ^ row 5
-            10'd710: bits = 16'h1818; // ^ row 6
-            // | : idx 45, '|' ch 124, addr 720-735
-            10'd720: bits = 16'h0180; // | row 0
-            10'd721: bits = 16'h0180; // | row 1
-            10'd722: bits = 16'h0180; // | row 2
-            10'd723: bits = 16'h0180; // | row 3
-            10'd724: bits = 16'h0180; // | row 4
-            10'd725: bits = 16'h0180; // | row 5
-            10'd726: bits = 16'h0180; // | row 6
-            10'd727: bits = 16'h0180; // | row 7
-            10'd728: bits = 16'h0180; // | row 8
-            10'd729: bits = 16'h0180; // | row 9
-            10'd730: bits = 16'h0180; // | row 10
-            10'd731: bits = 16'h0180; // | row 11
-            10'd732: bits = 16'h0180; // | row 12
-            10'd733: bits = 16'h0180; // | row 13
-            10'd734: bits = 16'h0180; // | row 14
-            10'd735: bits = 16'h0180; // | row 15
-            // [ : idx 46, '[' ch 91, addr 736-751
-            10'd738: bits = 16'h03e0; // [ row 2
-            10'd739: bits = 16'h03e0; // [ row 3
-            10'd740: bits = 16'h0300; // [ row 4
-            10'd741: bits = 16'h0300; // [ row 5
-            10'd742: bits = 16'h0300; // [ row 6
-            10'd743: bits = 16'h0300; // [ row 7
-            10'd744: bits = 16'h0300; // [ row 8
-            10'd745: bits = 16'h0300; // [ row 9
-            10'd746: bits = 16'h0300; // [ row 10
-            10'd747: bits = 16'h0300; // [ row 11
-            10'd748: bits = 16'h0300; // [ row 12
-            10'd749: bits = 16'h0300; // [ row 13
-            10'd750: bits = 16'h03e0; // [ row 14
-            10'd751: bits = 16'h03e0; // [ row 15
-            // ] : idx 47, ']' ch 93, addr 752-767
-            10'd754: bits = 16'h07c0; // ] row 2
-            10'd755: bits = 16'h07c0; // ] row 3
-            10'd756: bits = 16'h00c0; // ] row 4
-            10'd757: bits = 16'h00c0; // ] row 5
-            10'd758: bits = 16'h00c0; // ] row 6
-            10'd759: bits = 16'h00c0; // ] row 7
-            10'd760: bits = 16'h00c0; // ] row 8
-            10'd761: bits = 16'h00c0; // ] row 9
-            10'd762: bits = 16'h00c0; // ] row 10
-            10'd763: bits = 16'h00c0; // ] row 11
-            10'd764: bits = 16'h00c0; // ] row 12
-            10'd765: bits = 16'h00c0; // ] row 13
-            10'd766: bits = 16'h07c0; // ] row 14
-            10'd767: bits = 16'h07c0; // ] row 15
-            // . : idx 48, '.' ch 46, addr 768-783
-            10'd782: bits = 16'h0180; // . row 14
-            10'd783: bits = 16'h0180; // . row 15
-            // sqrt : idx 49, ch 26, addr 784-799
-            10'd784: bits = 16'h007f; // sqrt row 0
-            10'd785: bits = 16'h007f; // sqrt row 1
-            10'd786: bits = 16'h0060; // sqrt row 2
-            10'd787: bits = 16'h0060; // sqrt row 3
-            10'd788: bits = 16'h0060; // sqrt row 4
-            10'd789: bits = 16'h00c0; // sqrt row 5
-            10'd790: bits = 16'h00c0; // sqrt row 6
-            10'd791: bits = 16'h00c0; // sqrt row 7
-            10'd792: bits = 16'h0180; // sqrt row 8
-            10'd793: bits = 16'h0180; // sqrt row 9
-            10'd794: bits = 16'h6180; // sqrt row 10
-            10'd795: bits = 16'h3300; // sqrt row 11
-            10'd796: bits = 16'h1b00; // sqrt row 12
-            10'd797: bits = 16'h0f00; // sqrt row 13
-            10'd798: bits = 16'h0600; // sqrt row 14
-            10'd799: bits = 16'h0600; // sqrt row 15
-            // pi : idx 50, ch 27, addr 800-815
-            10'd805: bits = 16'h1ff8; // pi row 5
-            10'd806: bits = 16'h1ff8; // pi row 6
-            10'd807: bits = 16'h0630; // pi row 7
-            10'd808: bits = 16'h0630; // pi row 8
-            10'd809: bits = 16'h0630; // pi row 9
-            10'd810: bits = 16'h0630; // pi row 10
-            10'd811: bits = 16'h0630; // pi row 11
-            10'd812: bits = 16'h0630; // pi row 12
-            10'd813: bits = 16'h0630; // pi row 13
-            10'd814: bits = 16'h0630; // pi row 14
-            10'd815: bits = 16'h0c18; // pi row 15
-            // inf : idx 51, ch 28, addr 816-831
-            10'd822: bits = 16'h1818; // inf row 6
-            10'd823: bits = 16'h3c3c; // inf row 7
-            10'd824: bits = 16'h6666; // inf row 8
-            10'd825: bits = 16'h63c6; // inf row 9
-            10'd826: bits = 16'h63c6; // inf row 10
-            10'd827: bits = 16'h6666; // inf row 11
-            10'd828: bits = 16'h3c3c; // inf row 12
-            10'd829: bits = 16'h1818; // inf row 13
-            default: bits = 16'h0000;
-        endcase
-    end
+module font_rom(input wire [6:0] ch, input wire [3:0] row, output wire [15:0] bits);
+    wire n0;
+    SB_LUT4 #(.LUT_INIT(16'h0001)) lut_n0 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n0));
+    wire n1;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n1 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n0), .O(n1));
+    wire n2;
+    SB_LUT4 #(.LUT_INIT(16'h0002)) lut_n2 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n2));
+    wire n3;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n3 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n2), .O(n3));
+    wire n4;
+    SB_LUT4 #(.LUT_INIT(16'h0004)) lut_n4 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n4));
+    wire n5;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n5 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n4), .O(n5));
+    wire n6;
+    SB_LUT4 #(.LUT_INIT(16'h0008)) lut_n6 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n6));
+    wire n7;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n7 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n6), .O(n7));
+    wire n8;
+    SB_LUT4 #(.LUT_INIT(16'h0010)) lut_n8 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n8));
+    wire n9;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n9 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n8), .O(n9));
+    wire n10;
+    SB_LUT4 #(.LUT_INIT(16'h0020)) lut_n10 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n10));
+    wire n11;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n11 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n10), .O(n11));
+    wire n12;
+    SB_LUT4 #(.LUT_INIT(16'h0040)) lut_n12 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n12));
+    wire n13;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n13 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n12), .O(n13));
+    wire n14;
+    SB_LUT4 #(.LUT_INIT(16'h0080)) lut_n14 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n14));
+    wire n15;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n15 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n14), .O(n15));
+    wire n16;
+    SB_LUT4 #(.LUT_INIT(16'h0100)) lut_n16 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n16));
+    wire n17;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n17 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n16), .O(n17));
+    wire n18;
+    SB_LUT4 #(.LUT_INIT(16'h0200)) lut_n18 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n18));
+    wire n19;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n19 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n18), .O(n19));
+    wire n20;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n20 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n2), .O(n20));
+    wire n21;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n21 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n4), .O(n21));
+    wire n22;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n22 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n6), .O(n22));
+    wire n23;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n23 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n8), .O(n23));
+    wire n24;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n24 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n10), .O(n24));
+    wire n25;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n25 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n12), .O(n25));
+    wire n26;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n26 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n14), .O(n26));
+    wire n27;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n27 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n16), .O(n27));
+    wire n28;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n28 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n18), .O(n28));
+    wire n29;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n29 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n29));
+    wire n30;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n30 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n29), .O(n30));
+    wire n31;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n31 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n31));
+    wire n32;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n32 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n31), .O(n32));
+    wire n33;
+    SB_LUT4 #(.LUT_INIT(16'h1000)) lut_n33 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n33));
+    wire n34;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n34 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n33), .O(n34));
+    wire n35;
+    SB_LUT4 #(.LUT_INIT(16'h2000)) lut_n35 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n35));
+    wire n36;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n36 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n35), .O(n36));
+    wire n37;
+    SB_LUT4 #(.LUT_INIT(16'h4000)) lut_n37 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n37));
+    wire n38;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n38 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n37), .O(n38));
+    wire n39;
+    SB_LUT4 #(.LUT_INIT(16'h8000)) lut_n39 (.I0(ch[0]), .I1(ch[1]), .I2(ch[2]), .I3(ch[3]), .O(n39));
+    wire n40;
+    SB_LUT4 #(.LUT_INIT(16'h5000)) lut_n40 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n39), .O(n40));
+    wire n41;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n41 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n0), .O(n41));
+    wire n42;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n42 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n2), .O(n42));
+    wire n43;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n43 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n4), .O(n43));
+    wire n44;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n44 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n6), .O(n44));
+    wire n45;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n45 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n8), .O(n45));
+    wire n46;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n46 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n10), .O(n46));
+    wire n47;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n47 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n12), .O(n47));
+    wire n48;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n48 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n14), .O(n48));
+    wire n49;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n49 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n16), .O(n49));
+    wire n50;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n50 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n18), .O(n50));
+    wire n51;
+    SB_LUT4 #(.LUT_INIT(16'ha000)) lut_n51 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n29), .O(n51));
+    wire n52;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n52 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n16), .O(n52));
+    wire n53;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n53 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n18), .O(n53));
+    wire n54;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n54 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n29), .O(n54));
+    wire n55;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n55 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n31), .O(n55));
+    wire n56;
+    SB_LUT4 #(.LUT_INIT(16'h8000)) lut_n56 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n39), .O(n56));
+    wire n57;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n57 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n35), .O(n57));
+    wire n58;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n58 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n39), .O(n58));
+    wire n59;
+    SB_LUT4 #(.LUT_INIT(16'h0800)) lut_n59 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n35), .O(n59));
+    wire n60;
+    SB_LUT4 #(.LUT_INIT(16'h2000)) lut_n60 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n37), .O(n60));
+    wire n61;
+    SB_LUT4 #(.LUT_INIT(16'h8000)) lut_n61 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n33), .O(n61));
+    wire n62;
+    SB_LUT4 #(.LUT_INIT(16'h2000)) lut_n62 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n31), .O(n62));
+    wire n63;
+    SB_LUT4 #(.LUT_INIT(16'h2000)) lut_n63 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n35), .O(n63));
+    wire n64;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n64 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n37), .O(n64));
+    wire n65;
+    SB_LUT4 #(.LUT_INIT(16'h0200)) lut_n65 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n29), .O(n65));
+    wire n66;
+    SB_LUT4 #(.LUT_INIT(16'h0200)) lut_n66 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n31), .O(n66));
+    wire n67;
+    SB_LUT4 #(.LUT_INIT(16'h0200)) lut_n67 (.I0(ch[4]), .I1(ch[5]), .I2(ch[6]), .I3(n33), .O(n67));
+    wire n68;
+    SB_LUT4 #(.LUT_INIT(16'h0003)) lut_n68 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n68));
+    wire n69;
+    SB_LUT4 #(.LUT_INIT(16'h8888)) lut_n69 (.I0(n65), .I1(n68), .I2(1'b0), .I3(1'b0), .O(n69));
+    assign bits[0] = n69;
+    wire n70;
+    SB_LUT4 #(.LUT_INIT(16'h0f00)) lut_n70 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n70));
+    wire n71;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n71 (.I0(n65), .I1(n67), .I2(n68), .I3(n70), .O(n71));
+    assign bits[1] = n71;
+    wire n72;
+    SB_LUT4 #(.LUT_INIT(16'h1f80)) lut_n72 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n72));
+    wire n73;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n73 (.I0(n65), .I1(n67), .I2(n68), .I3(n72), .O(n73));
+    assign bits[2] = n73;
+    wire n74;
+    SB_LUT4 #(.LUT_INIT(16'h3ff0)) lut_n74 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n74));
+    wire n75;
+    SB_LUT4 #(.LUT_INIT(16'hc0f0)) lut_n75 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n75));
+    wire n76;
+    SB_LUT4 #(.LUT_INIT(16'h3cf0)) lut_n76 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n76));
+    wire n77;
+    SB_LUT4 #(.LUT_INIT(16'h0c00)) lut_n77 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n77));
+    wire n78;
+    SB_LUT4 #(.LUT_INIT(16'h3f0c)) lut_n78 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n78));
+    wire n79;
+    SB_LUT4 #(.LUT_INIT(16'h3c30)) lut_n79 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n79));
+    wire n80;
+    SB_LUT4 #(.LUT_INIT(16'h007c)) lut_n80 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n80));
+    wire n81;
+    SB_LUT4 #(.LUT_INIT(16'hffc0)) lut_n81 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n81));
+    wire n82;
+    SB_LUT4 #(.LUT_INIT(16'h1f00)) lut_n82 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n82));
+    wire n83;
+    SB_LUT4 #(.LUT_INIT(16'h3180)) lut_n83 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n83));
+    wire n84;
+    SB_LUT4 #(.LUT_INIT(16'hfffc)) lut_n84 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n84));
+    wire n85;
+    SB_LUT4 #(.LUT_INIT(16'h2380)) lut_n85 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n85));
+    wire n86;
+    SB_LUT4 #(.LUT_INIT(16'h3fc0)) lut_n86 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n86));
+    wire n87;
+    SB_LUT4 #(.LUT_INIT(16'hff00)) lut_n87 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n87));
+    wire n88;
+    SB_LUT4 #(.LUT_INIT(16'hc060)) lut_n88 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n88));
+    wire n89;
+    SB_LUT4 #(.LUT_INIT(16'hff80)) lut_n89 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n89));
+    wire n90;
+    SB_LUT4 #(.LUT_INIT(16'h3f80)) lut_n90 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n90));
+    wire n91;
+    SB_LUT4 #(.LUT_INIT(16'h07c0)) lut_n91 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n91));
+    wire n92;
+    SB_LUT4 #(.LUT_INIT(16'hfff0)) lut_n92 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n92));
+    wire n93;
+    SB_LUT4 #(.LUT_INIT(16'h0180)) lut_n93 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n93));
+    wire n94;
+    SB_LUT4 #(.LUT_INIT(16'h3fe0)) lut_n94 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n94));
+    wire n95;
+    SB_LUT4 #(.LUT_INIT(16'h0fe0)) lut_n95 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n95));
+    wire n96;
+    SB_LUT4 #(.LUT_INIT(16'hc0e0)) lut_n96 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n96));
+    wire n97;
+    SB_LUT4 #(.LUT_INIT(16'h1980)) lut_n97 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n97));
+    wire n98;
+    SB_LUT4 #(.LUT_INIT(16'h0600)) lut_n98 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n98));
+    wire n99;
+    SB_LUT4 #(.LUT_INIT(16'h0002)) lut_n99 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n99));
+    wire n100;
+    SB_LUT4 #(.LUT_INIT(16'h0040)) lut_n100 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n100));
+    wire n101;
+    SB_LUT4 #(.LUT_INIT(16'h8060)) lut_n101 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n101));
+    wire n102;
+    SB_LUT4 #(.LUT_INIT(16'h30c0)) lut_n102 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n102));
+    wire n103;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n103 (.I0(n1), .I1(n5), .I2(n74), .I3(n75), .O(n103));
+    wire n104;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n104 (.I0(n7), .I1(n76), .I2(n77), .I3(n9), .O(n104));
+    wire n105;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n105 (.I0(n11), .I1(n13), .I2(n78), .I3(n79), .O(n105));
+    wire n106;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n106 (.I0(n15), .I1(n17), .I2(n76), .I3(n80), .O(n106));
+    wire n107;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n107 (.I0(n19), .I1(n20), .I2(n74), .I3(n81), .O(n107));
+    wire n108;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n108 (.I0(n21), .I1(n22), .I2(n82), .I3(n83), .O(n108));
+    wire n109;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n109 (.I0(n23), .I1(n24), .I2(n84), .I3(n85), .O(n109));
+    wire n110;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n110 (.I0(n26), .I1(n27), .I2(n86), .I3(n87), .O(n110));
+    wire n111;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n111 (.I0(n32), .I1(n36), .I2(n88), .I3(n89), .O(n111));
+    wire n112;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n112 (.I0(n38), .I1(n40), .I2(n89), .I3(n90), .O(n112));
+    wire n113;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n113 (.I0(n41), .I1(n42), .I2(n91), .I3(n92), .O(n113));
+    wire n114;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n114 (.I0(n43), .I1(n44), .I2(n83), .I3(n93), .O(n114));
+    wire n115;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n115 (.I0(n46), .I1(n47), .I2(n94), .I3(n95), .O(n115));
+    wire n116;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n116 (.I0(n48), .I1(n49), .I2(n88), .I3(n94), .O(n116));
+    wire n117;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n117 (.I0(n50), .I1(n51), .I2(n74), .I3(n96), .O(n117));
+    wire n118;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n118 (.I0(n54), .I1(n55), .I2(n97), .I3(n98), .O(n118));
+    wire n119;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n119 (.I0(n56), .I1(n57), .I2(n98), .I3(n99), .O(n119));
+    wire n120;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n120 (.I0(n100), .I1(n59), .I2(n60), .I3(n97), .O(n120));
+    wire n121;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n121 (.I0(n101), .I1(n65), .I2(n66), .I3(n68), .O(n121));
+    wire n122;
+    SB_LUT4 #(.LUT_INIT(16'h8888)) lut_n122 (.I0(n102), .I1(n67), .I2(1'b0), .I3(1'b0), .O(n122));
+    wire n123;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n123 (.I0(n103), .I1(n104), .I2(n105), .I3(n106), .O(n123));
+    wire n124;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n124 (.I0(n107), .I1(n108), .I2(n109), .I3(n110), .O(n124));
+    wire n125;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n125 (.I0(n111), .I1(n112), .I2(n113), .I3(n114), .O(n125));
+    wire n126;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n126 (.I0(n115), .I1(n116), .I2(n117), .I3(n118), .O(n126));
+    wire n127;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n127 (.I0(n119), .I1(n120), .I2(n121), .I3(n122), .O(n127));
+    wire n128;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n128 (.I0(n123), .I1(n124), .I2(n125), .I3(n126), .O(n128));
+    wire n129;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n129 (.I0(n127), .I1(n128), .I2(1'b0), .I3(1'b0), .O(n129));
+    assign bits[3] = n129;
+    wire n130;
+    SB_LUT4 #(.LUT_INIT(16'h7ff8)) lut_n130 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n130));
+    wire n131;
+    SB_LUT4 #(.LUT_INIT(16'hc1f8)) lut_n131 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n131));
+    wire n132;
+    SB_LUT4 #(.LUT_INIT(16'h7f8c)) lut_n132 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n132));
+    wire n133;
+    SB_LUT4 #(.LUT_INIT(16'h7e38)) lut_n133 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n133));
+    wire n134;
+    SB_LUT4 #(.LUT_INIT(16'h00fc)) lut_n134 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n134));
+    wire n135;
+    SB_LUT4 #(.LUT_INIT(16'hffe0)) lut_n135 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n135));
+    wire n136;
+    SB_LUT4 #(.LUT_INIT(16'h71c0)) lut_n136 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n136));
+    wire n137;
+    SB_LUT4 #(.LUT_INIT(16'h67c0)) lut_n137 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n137));
+    wire n138;
+    SB_LUT4 #(.LUT_INIT(16'h006c)) lut_n138 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n138));
+    wire n139;
+    SB_LUT4 #(.LUT_INIT(16'h7fe0)) lut_n139 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n139));
+    wire n140;
+    SB_LUT4 #(.LUT_INIT(16'he0e0)) lut_n140 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n140));
+    wire n141;
+    SB_LUT4 #(.LUT_INIT(16'h7fc0)) lut_n141 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n141));
+    wire n142;
+    SB_LUT4 #(.LUT_INIT(16'h01c0)) lut_n142 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n142));
+    wire n143;
+    SB_LUT4 #(.LUT_INIT(16'h79c0)) lut_n143 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n143));
+    wire n144;
+    SB_LUT4 #(.LUT_INIT(16'h1fe0)) lut_n144 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n144));
+    wire n145;
+    SB_LUT4 #(.LUT_INIT(16'h7ff0)) lut_n145 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n145));
+    wire n146;
+    SB_LUT4 #(.LUT_INIT(16'hc1e0)) lut_n146 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n146));
+    wire n147;
+    SB_LUT4 #(.LUT_INIT(16'h0004)) lut_n147 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n147));
+    wire n148;
+    SB_LUT4 #(.LUT_INIT(16'h0060)) lut_n148 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n148));
+    wire n149;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n149 (.I0(n1), .I1(n130), .I2(n131), .I3(n5), .O(n149));
+    wire n150;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n150 (.I0(n130), .I1(n7), .I2(n77), .I3(n9), .O(n150));
+    wire n151;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n151 (.I0(n11), .I1(n13), .I2(n132), .I3(n133), .O(n151));
+    wire n152;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n152 (.I0(n130), .I1(n134), .I2(n15), .I3(n17), .O(n152));
+    wire n153;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n153 (.I0(n130), .I1(n135), .I2(n19), .I3(n20), .O(n153));
+    wire n154;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n154 (.I0(n136), .I1(n21), .I2(n22), .I3(n90), .O(n154));
+    wire n155;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n155 (.I0(n137), .I1(n23), .I2(n24), .I3(n84), .O(n155));
+    wire n156;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n156 (.I0(n138), .I1(n139), .I2(n25), .I3(n26), .O(n156));
+    wire n157;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n157 (.I0(n140), .I1(n27), .I2(n32), .I3(n89), .O(n157));
+    wire n158;
+    SB_LUT4 #(.LUT_INIT(16'he0e0)) lut_n158 (.I0(n36), .I1(n38), .I2(n81), .I3(1'b0), .O(n158));
+    wire n159;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n159 (.I0(n141), .I1(n40), .I2(n41), .I3(n95), .O(n159));
+    wire n160;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n160 (.I0(n142), .I1(n42), .I2(n43), .I3(n92), .O(n160));
+    wire n161;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n161 (.I0(n139), .I1(n143), .I2(n44), .I3(n46), .O(n161));
+    wire n162;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n162 (.I0(n139), .I1(n144), .I2(n47), .I3(n48), .O(n162));
+    wire n163;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n163 (.I0(n140), .I1(n145), .I2(n49), .I3(n50), .O(n163));
+    wire n164;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n164 (.I0(n146), .I1(n51), .I2(n54), .I3(n97), .O(n164));
+    wire n165;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n165 (.I0(n55), .I1(n56), .I2(n68), .I3(n98), .O(n165));
+    wire n166;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n166 (.I0(n147), .I1(n57), .I2(n58), .I3(n98), .O(n166));
+    wire n167;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n167 (.I0(n148), .I1(n59), .I2(n60), .I3(n97), .O(n167));
+    wire n168;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n168 (.I0(n135), .I1(n65), .I2(n66), .I3(n68), .O(n168));
+    wire n169;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n169 (.I0(n149), .I1(n150), .I2(n151), .I3(n152), .O(n169));
+    wire n170;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n170 (.I0(n153), .I1(n154), .I2(n155), .I3(n156), .O(n170));
+    wire n171;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n171 (.I0(n157), .I1(n158), .I2(n159), .I3(n160), .O(n171));
+    wire n172;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n172 (.I0(n161), .I1(n162), .I2(n163), .I3(n164), .O(n172));
+    wire n173;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n173 (.I0(n165), .I1(n166), .I2(n167), .I3(n168), .O(n173));
+    wire n174;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n174 (.I0(n169), .I1(n170), .I2(n171), .I3(n172), .O(n174));
+    wire n175;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n175 (.I0(n122), .I1(n173), .I2(1'b0), .I3(1'b0), .O(n175));
+    wire n176;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n176 (.I0(n174), .I1(n175), .I2(1'b0), .I3(1'b0), .O(n176));
+    assign bits[4] = n176;
+    wire n177;
+    SB_LUT4 #(.LUT_INIT(16'he0dc)) lut_n177 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n177));
+    wire n178;
+    SB_LUT4 #(.LUT_INIT(16'hc000)) lut_n178 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n178));
+    wire n179;
+    SB_LUT4 #(.LUT_INIT(16'hc39c)) lut_n179 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n179));
+    wire n180;
+    SB_LUT4 #(.LUT_INIT(16'he79c)) lut_n180 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n180));
+    wire n181;
+    SB_LUT4 #(.LUT_INIT(16'he1cc)) lut_n181 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n181));
+    wire n182;
+    SB_LUT4 #(.LUT_INIT(16'he71c)) lut_n182 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n182));
+    wire n183;
+    SB_LUT4 #(.LUT_INIT(16'h01cc)) lut_n183 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n183));
+    wire n184;
+    SB_LUT4 #(.LUT_INIT(16'he31c)) lut_n184 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n184));
+    wire n185;
+    SB_LUT4 #(.LUT_INIT(16'h6670)) lut_n185 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n185));
+    wire n186;
+    SB_LUT4 #(.LUT_INIT(16'he6e0)) lut_n186 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n186));
+    wire n187;
+    SB_LUT4 #(.LUT_INIT(16'he370)) lut_n187 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n187));
+    wire n188;
+    SB_LUT4 #(.LUT_INIT(16'h3fe6)) lut_n188 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n188));
+    wire n189;
+    SB_LUT4 #(.LUT_INIT(16'h00e0)) lut_n189 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n189));
+    wire n190;
+    SB_LUT4 #(.LUT_INIT(16'h1c70)) lut_n190 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n190));
+    wire n191;
+    SB_LUT4 #(.LUT_INIT(16'hfce0)) lut_n191 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n191));
+    wire n192;
+    SB_LUT4 #(.LUT_INIT(16'he000)) lut_n192 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n192));
+    wire n193;
+    SB_LUT4 #(.LUT_INIT(16'h3800)) lut_n193 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n193));
+    wire n194;
+    SB_LUT4 #(.LUT_INIT(16'he3c0)) lut_n194 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n194));
+    wire n195;
+    SB_LUT4 #(.LUT_INIT(16'hc3e0)) lut_n195 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n195));
+    wire n196;
+    SB_LUT4 #(.LUT_INIT(16'h8004)) lut_n196 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n196));
+    wire n197;
+    SB_LUT4 #(.LUT_INIT(16'h0001)) lut_n197 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n197));
+    wire n198;
+    SB_LUT4 #(.LUT_INIT(16'h001c)) lut_n198 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n198));
+    wire n199;
+    SB_LUT4 #(.LUT_INIT(16'h0030)) lut_n199 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n199));
+    wire n200;
+    SB_LUT4 #(.LUT_INIT(16'hc00c)) lut_n200 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n200));
+    wire n201;
+    SB_LUT4 #(.LUT_INIT(16'h001f)) lut_n201 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n201));
+    wire n202;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n202 (.I0(n1), .I1(n177), .I2(n178), .I3(n3), .O(n202));
+    wire n203;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n203 (.I0(n179), .I1(n180), .I2(n5), .I3(n7), .O(n203));
+    wire n204;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n204 (.I0(n11), .I1(n181), .I2(n84), .I3(n9), .O(n204));
+    wire n205;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n205 (.I0(n13), .I1(n15), .I2(n182), .I3(n183), .O(n205));
+    wire n206;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n206 (.I0(n17), .I1(n180), .I2(n184), .I3(n19), .O(n206));
+    wire n207;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n207 (.I0(n136), .I1(n185), .I2(n20), .I3(n21), .O(n207));
+    wire n208;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n208 (.I0(n140), .I1(n22), .I2(n23), .I3(n90), .O(n208));
+    wire n209;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n209 (.I0(n138), .I1(n186), .I2(n24), .I3(n25), .O(n209));
+    wire n210;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n210 (.I0(n142), .I1(n187), .I2(n26), .I3(n27), .O(n210));
+    wire n211;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n211 (.I0(n178), .I1(n188), .I2(n28), .I3(n30), .O(n211));
+    wire n212;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n212 (.I0(n136), .I1(n189), .I2(n32), .I3(n36), .O(n212));
+    wire n213;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n213 (.I0(n140), .I1(n189), .I2(n38), .I3(n40), .O(n213));
+    wire n214;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n214 (.I0(n144), .I1(n190), .I2(n41), .I3(n42), .O(n214));
+    wire n215;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n215 (.I0(n189), .I1(n191), .I2(n43), .I3(n44), .O(n215));
+    wire n216;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n216 (.I0(n192), .I1(n45), .I2(n46), .I3(n88), .O(n216));
+    wire n217;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n217 (.I0(n192), .I1(n193), .I2(n47), .I3(n48), .O(n217));
+    wire n218;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n218 (.I0(n136), .I1(n194), .I2(n49), .I3(n50), .O(n218));
+    wire n219;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n219 (.I0(n195), .I1(n196), .I2(n51), .I3(n52), .O(n219));
+    wire n220;
+    SB_LUT4 #(.LUT_INIT(16'he0e0)) lut_n220 (.I0(n54), .I1(n55), .I2(n98), .I3(1'b0), .O(n220));
+    wire n221;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n221 (.I0(n197), .I1(n56), .I2(n57), .I3(n98), .O(n221));
+    wire n222;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n222 (.I0(n198), .I1(n58), .I2(n59), .I3(n97), .O(n222));
+    wire n223;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n223 (.I0(n199), .I1(n200), .I2(n60), .I3(n62), .O(n223));
+    wire n224;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n224 (.I0(n139), .I1(n201), .I2(n65), .I3(n66), .O(n224));
+    wire n225;
+    SB_LUT4 #(.LUT_INIT(16'h8888)) lut_n225 (.I0(n67), .I1(n97), .I2(1'b0), .I3(1'b0), .O(n225));
+    wire n226;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n226 (.I0(n202), .I1(n203), .I2(n204), .I3(n205), .O(n226));
+    wire n227;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n227 (.I0(n206), .I1(n207), .I2(n208), .I3(n209), .O(n227));
+    wire n228;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n228 (.I0(n210), .I1(n211), .I2(n212), .I3(n213), .O(n228));
+    wire n229;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n229 (.I0(n214), .I1(n215), .I2(n216), .I3(n217), .O(n229));
+    wire n230;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n230 (.I0(n218), .I1(n219), .I2(n220), .I3(n221), .O(n230));
+    wire n231;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n231 (.I0(n222), .I1(n223), .I2(n224), .I3(n225), .O(n231));
+    wire n232;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n232 (.I0(n226), .I1(n227), .I2(n228), .I3(n229), .O(n232));
+    wire n233;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n233 (.I0(n230), .I1(n231), .I2(1'b0), .I3(1'b0), .O(n233));
+    wire n234;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n234 (.I0(n232), .I1(n233), .I2(1'b0), .I3(1'b0), .O(n234));
+    assign bits[5] = n234;
+    wire n235;
+    SB_LUT4 #(.LUT_INIT(16'hc1cc)) lut_n235 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n235));
+    wire n236;
+    SB_LUT4 #(.LUT_INIT(16'hc30c)) lut_n236 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n236));
+    wire n237;
+    SB_LUT4 #(.LUT_INIT(16'hc0cc)) lut_n237 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n237));
+    wire n238;
+    SB_LUT4 #(.LUT_INIT(16'h038c)) lut_n238 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n238));
+    wire n239;
+    SB_LUT4 #(.LUT_INIT(16'hc330)) lut_n239 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n239));
+    wire n240;
+    SB_LUT4 #(.LUT_INIT(16'hc660)) lut_n240 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n240));
+    wire n241;
+    SB_LUT4 #(.LUT_INIT(16'hc630)) lut_n241 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n241));
+    wire n242;
+    SB_LUT4 #(.LUT_INIT(16'h7fe6)) lut_n242 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n242));
+    wire n243;
+    SB_LUT4 #(.LUT_INIT(16'h3b80)) lut_n243 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n243));
+    wire n244;
+    SB_LUT4 #(.LUT_INIT(16'h1830)) lut_n244 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n244));
+    wire n245;
+    SB_LUT4 #(.LUT_INIT(16'h0c70)) lut_n245 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n245));
+    wire n246;
+    SB_LUT4 #(.LUT_INIT(16'hcc60)) lut_n246 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n246));
+    wire n247;
+    SB_LUT4 #(.LUT_INIT(16'he060)) lut_n247 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n247));
+    wire n248;
+    SB_LUT4 #(.LUT_INIT(16'h7000)) lut_n248 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n248));
+    wire n249;
+    SB_LUT4 #(.LUT_INIT(16'hc700)) lut_n249 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n249));
+    wire n250;
+    SB_LUT4 #(.LUT_INIT(16'hc760)) lut_n250 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n250));
+    wire n251;
+    SB_LUT4 #(.LUT_INIT(16'h0fc0)) lut_n251 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n251));
+    wire n252;
+    SB_LUT4 #(.LUT_INIT(16'h0007)) lut_n252 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n252));
+    wire n253;
+    SB_LUT4 #(.LUT_INIT(16'h0038)) lut_n253 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n253));
+    wire n254;
+    SB_LUT4 #(.LUT_INIT(16'h0018)) lut_n254 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n254));
+    wire n255;
+    SB_LUT4 #(.LUT_INIT(16'h00ff)) lut_n255 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n255));
+    wire n256;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n256 (.I0(n1), .I1(n178), .I2(n235), .I3(n3), .O(n256));
+    wire n257;
+    SB_LUT4 #(.LUT_INIT(16'ha8a8)) lut_n257 (.I0(n236), .I1(n5), .I2(n7), .I3(1'b0), .O(n257));
+    wire n258;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n258 (.I0(n11), .I1(n237), .I2(n84), .I3(n9), .O(n258));
+    wire n259;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n259 (.I0(n13), .I1(n15), .I2(n236), .I3(n238), .O(n259));
+    wire n260;
+    SB_LUT4 #(.LUT_INIT(16'he0e0)) lut_n260 (.I0(n17), .I1(n19), .I2(n236), .I3(1'b0), .O(n260));
+    wire n261;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n261 (.I0(n140), .I1(n20), .I2(n21), .I3(n239), .O(n261));
+    wire n262;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n262 (.I0(n136), .I1(n22), .I2(n23), .I3(n88), .O(n262));
+    wire n263;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n263 (.I0(n138), .I1(n24), .I2(n240), .I3(n25), .O(n263));
+    wire n264;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n264 (.I0(n189), .I1(n241), .I2(n26), .I3(n27), .O(n264));
+    wire n265;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n265 (.I0(n192), .I1(n242), .I2(n28), .I3(n30), .O(n265));
+    wire n266;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n266 (.I0(n148), .I1(n243), .I2(n32), .I3(n36), .O(n266));
+    wire n267;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n267 (.I0(n148), .I1(n38), .I2(n40), .I3(n88), .O(n267));
+    wire n268;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n268 (.I0(n244), .I1(n245), .I2(n41), .I3(n42), .O(n268));
+    wire n269;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n269 (.I0(n148), .I1(n246), .I2(n43), .I3(n44), .O(n269));
+    wire n270;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n270 (.I0(n178), .I1(n247), .I2(n45), .I3(n46), .O(n270));
+    wire n271;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n271 (.I0(n178), .I1(n248), .I2(n47), .I3(n48), .O(n271));
+    wire n272;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n272 (.I0(n243), .I1(n249), .I2(n49), .I3(n50), .O(n272));
+    wire n273;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n273 (.I0(n200), .I1(n250), .I2(n51), .I3(n52), .O(n273));
+    wire n274;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n274 (.I0(n251), .I1(n53), .I2(n54), .I3(n98), .O(n274));
+    wire n275;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n275 (.I0(n252), .I1(n55), .I2(n56), .I3(n98), .O(n275));
+    wire n276;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n276 (.I0(n253), .I1(n57), .I2(n58), .I3(n98), .O(n276));
+    wire n277;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n277 (.I0(n254), .I1(n59), .I2(n60), .I3(n97), .O(n277));
+    wire n278;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n278 (.I0(n200), .I1(n62), .I2(n63), .I3(n84), .O(n278));
+    wire n279;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n279 (.I0(n148), .I1(n255), .I2(n65), .I3(n66), .O(n279));
+    wire n280;
+    SB_LUT4 #(.LUT_INIT(16'h8888)) lut_n280 (.I0(n67), .I1(n70), .I2(1'b0), .I3(1'b0), .O(n280));
+    wire n281;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n281 (.I0(n256), .I1(n257), .I2(n258), .I3(n259), .O(n281));
+    wire n282;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n282 (.I0(n260), .I1(n261), .I2(n262), .I3(n263), .O(n282));
+    wire n283;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n283 (.I0(n264), .I1(n265), .I2(n266), .I3(n267), .O(n283));
+    wire n284;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n284 (.I0(n268), .I1(n269), .I2(n270), .I3(n271), .O(n284));
+    wire n285;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n285 (.I0(n272), .I1(n273), .I2(n274), .I3(n275), .O(n285));
+    wire n286;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n286 (.I0(n276), .I1(n277), .I2(n278), .I3(n279), .O(n286));
+    wire n287;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n287 (.I0(n281), .I1(n282), .I2(n283), .I3(n284), .O(n287));
+    wire n288;
+    SB_LUT4 #(.LUT_INIT(16'hfefe)) lut_n288 (.I0(n280), .I1(n285), .I2(n286), .I3(1'b0), .O(n288));
+    wire n289;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n289 (.I0(n287), .I1(n288), .I2(1'b0), .I3(1'b0), .O(n289));
+    assign bits[6] = n289;
+    wire n290;
+    SB_LUT4 #(.LUT_INIT(16'hc38c)) lut_n290 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n290));
+    wire n291;
+    SB_LUT4 #(.LUT_INIT(16'h0c38)) lut_n291 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n291));
+    wire n292;
+    SB_LUT4 #(.LUT_INIT(16'hff0c)) lut_n292 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n292));
+    wire n293;
+    SB_LUT4 #(.LUT_INIT(16'h7f98)) lut_n293 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n293));
+    wire n294;
+    SB_LUT4 #(.LUT_INIT(16'hce60)) lut_n294 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n294));
+    wire n295;
+    SB_LUT4 #(.LUT_INIT(16'h7ffc)) lut_n295 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n295));
+    wire n296;
+    SB_LUT4 #(.LUT_INIT(16'h7e00)) lut_n296 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n296));
+    wire n297;
+    SB_LUT4 #(.LUT_INIT(16'hce00)) lut_n297 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n297));
+    wire n298;
+    SB_LUT4 #(.LUT_INIT(16'h7038)) lut_n298 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n298));
+    wire n299;
+    SB_LUT4 #(.LUT_INIT(16'h1ffe)) lut_n299 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n299));
+    wire n300;
+    SB_LUT4 #(.LUT_INIT(16'h000c)) lut_n300 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n300));
+    wire n301;
+    SB_LUT4 #(.LUT_INIT(16'h07e0)) lut_n301 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n301));
+    wire n302;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n302 (.I0(n1), .I1(n290), .I2(n3), .I3(n84), .O(n302));
+    wire n303;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n303 (.I0(n11), .I1(n237), .I2(n291), .I3(n9), .O(n303));
+    wire n304;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n304 (.I0(n13), .I1(n15), .I2(n236), .I3(n292), .O(n304));
+    wire n305;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n305 (.I0(n20), .I1(n21), .I2(n239), .I3(n88), .O(n305));
+    wire n306;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n306 (.I0(n140), .I1(n22), .I2(n23), .I3(n88), .O(n306));
+    wire n307;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n307 (.I0(n24), .I1(n240), .I2(n25), .I3(n84), .O(n307));
+    wire n308;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n308 (.I0(n148), .I1(n241), .I2(n26), .I3(n27), .O(n308));
+    wire n309;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n309 (.I0(n247), .I1(n28), .I2(n293), .I3(n30), .O(n309));
+    wire n310;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n310 (.I0(n32), .I1(n34), .I2(n82), .I3(n84), .O(n310));
+    wire n311;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n311 (.I0(n135), .I1(n148), .I2(n36), .I3(n38), .O(n311));
+    wire n312;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n312 (.I0(n244), .I1(n40), .I2(n41), .I3(n88), .O(n312));
+    wire n313;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n313 (.I0(n148), .I1(n244), .I2(n42), .I3(n43), .O(n313));
+    wire n314;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n314 (.I0(n294), .I1(n295), .I2(n44), .I3(n45), .O(n314));
+    wire n315;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n315 (.I0(n178), .I1(n192), .I2(n46), .I3(n47), .O(n315));
+    wire n316;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n316 (.I0(n296), .I1(n48), .I2(n49), .I3(n82), .O(n316));
+    wire n317;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n317 (.I0(n294), .I1(n297), .I2(n50), .I3(n51), .O(n317));
+    wire n318;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n318 (.I0(n298), .I1(n52), .I2(n53), .I3(n74), .O(n318));
+    wire n319;
+    SB_LUT4 #(.LUT_INIT(16'ha8a8)) lut_n319 (.I0(n139), .I1(n54), .I2(n55), .I3(1'b0), .O(n319));
+    wire n320;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n320 (.I0(n299), .I1(n56), .I2(n57), .I3(n98), .O(n320));
+    wire n321;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n321 (.I0(n189), .I1(n58), .I2(n59), .I3(n97), .O(n321));
+    wire n322;
+    SB_LUT4 #(.LUT_INIT(16'hf8f8)) lut_n322 (.I0(n300), .I1(n60), .I2(n61), .I3(1'b0), .O(n322));
+    wire n323;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n323 (.I0(n178), .I1(n301), .I2(n64), .I3(n65), .O(n323));
+    wire n324;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n324 (.I0(n148), .I1(n66), .I2(n67), .I3(n98), .O(n324));
+    wire n325;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n325 (.I0(n257), .I1(n302), .I2(n303), .I3(n304), .O(n325));
+    wire n326;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n326 (.I0(n260), .I1(n305), .I2(n306), .I3(n307), .O(n326));
+    wire n327;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n327 (.I0(n308), .I1(n309), .I2(n310), .I3(n311), .O(n327));
+    wire n328;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n328 (.I0(n312), .I1(n313), .I2(n314), .I3(n315), .O(n328));
+    wire n329;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n329 (.I0(n316), .I1(n317), .I2(n318), .I3(n319), .O(n329));
+    wire n330;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n330 (.I0(n278), .I1(n320), .I2(n321), .I3(n322), .O(n330));
+    wire n331;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n331 (.I0(n323), .I1(n324), .I2(1'b0), .I3(1'b0), .O(n331));
+    wire n332;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n332 (.I0(n325), .I1(n326), .I2(n327), .I3(n328), .O(n332));
+    wire n333;
+    SB_LUT4 #(.LUT_INIT(16'hfefe)) lut_n333 (.I0(n329), .I1(n330), .I2(n331), .I3(1'b0), .O(n333));
+    wire n334;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n334 (.I0(n332), .I1(n333), .I2(1'b0), .I3(1'b0), .O(n334));
+    assign bits[7] = n334;
+    wire n335;
+    SB_LUT4 #(.LUT_INIT(16'hc70c)) lut_n335 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n335));
+    wire n336;
+    SB_LUT4 #(.LUT_INIT(16'hfe0c)) lut_n336 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n336));
+    wire n337;
+    SB_LUT4 #(.LUT_INIT(16'hfff8)) lut_n337 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n337));
+    wire n338;
+    SB_LUT4 #(.LUT_INIT(16'h3f98)) lut_n338 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n338));
+    wire n339;
+    SB_LUT4 #(.LUT_INIT(16'h0e00)) lut_n339 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n339));
+    wire n340;
+    SB_LUT4 #(.LUT_INIT(16'h3ffc)) lut_n340 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n340));
+    wire n341;
+    SB_LUT4 #(.LUT_INIT(16'hcc00)) lut_n341 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n341));
+    wire n342;
+    SB_LUT4 #(.LUT_INIT(16'hdc60)) lut_n342 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n342));
+    wire n343;
+    SB_LUT4 #(.LUT_INIT(16'h3f00)) lut_n343 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n343));
+    wire n344;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n344 (.I0(n1), .I1(n3), .I2(n335), .I3(n84), .O(n344));
+    wire n345;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n345 (.I0(n11), .I1(n237), .I2(n245), .I3(n9), .O(n345));
+    wire n346;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n346 (.I0(n13), .I1(n15), .I2(n236), .I3(n336), .O(n346));
+    wire n347;
+    SB_LUT4 #(.LUT_INIT(16'he0e0)) lut_n347 (.I0(n22), .I1(n23), .I2(n88), .I3(1'b0), .O(n347));
+    wire n348;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n348 (.I0(n24), .I1(n240), .I2(n25), .I3(n337), .O(n348));
+    wire n349;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n349 (.I0(n28), .I1(n30), .I2(n338), .I3(n88), .O(n349));
+    wire n350;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n350 (.I0(n32), .I1(n339), .I2(n34), .I3(n84), .O(n350));
+    wire n351;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n351 (.I0(n189), .I1(n244), .I2(n42), .I3(n43), .O(n351));
+    wire n352;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n352 (.I0(n240), .I1(n340), .I2(n44), .I3(n45), .O(n352));
+    wire n353;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n353 (.I0(n341), .I1(n342), .I2(n50), .I3(n51), .O(n353));
+    wire n354;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n354 (.I0(n298), .I1(n52), .I2(n53), .I3(n74), .O(n354));
+    wire n355;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n355 (.I0(n130), .I1(n56), .I2(n57), .I3(n98), .O(n355));
+    wire n356;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n356 (.I0(n142), .I1(n58), .I2(n59), .I3(n97), .O(n356));
+    wire n357;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n357 (.I0(n200), .I1(n62), .I2(n63), .I3(n84), .O(n357));
+    wire n358;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n358 (.I0(n178), .I1(n343), .I2(n64), .I3(n65), .O(n358));
+    wire n359;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n359 (.I0(n257), .I1(n344), .I2(n345), .I3(n346), .O(n359));
+    wire n360;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n360 (.I0(n260), .I1(n261), .I2(n347), .I3(n348), .O(n360));
+    wire n361;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n361 (.I0(n264), .I1(n311), .I2(n349), .I3(n350), .O(n361));
+    wire n362;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n362 (.I0(n312), .I1(n315), .I2(n351), .I3(n352), .O(n362));
+    wire n363;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n363 (.I0(n316), .I1(n319), .I2(n353), .I3(n354), .O(n363));
+    wire n364;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n364 (.I0(n322), .I1(n355), .I2(n356), .I3(n357), .O(n364));
+    wire n365;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n365 (.I0(n324), .I1(n358), .I2(1'b0), .I3(1'b0), .O(n365));
+    wire n366;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n366 (.I0(n359), .I1(n360), .I2(n361), .I3(n362), .O(n366));
+    wire n367;
+    SB_LUT4 #(.LUT_INIT(16'hfefe)) lut_n367 (.I0(n363), .I1(n364), .I2(n365), .I3(1'b0), .O(n367));
+    wire n368;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n368 (.I0(n366), .I1(n367), .I2(1'b0), .I3(1'b0), .O(n368));
+    assign bits[8] = n368;
+    wire n369;
+    SB_LUT4 #(.LUT_INIT(16'hce0c)) lut_n369 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n369));
+    wire n370;
+    SB_LUT4 #(.LUT_INIT(16'hc038)) lut_n370 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n370));
+    wire n371;
+    SB_LUT4 #(.LUT_INIT(16'h0ce0)) lut_n371 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n371));
+    wire n372;
+    SB_LUT4 #(.LUT_INIT(16'h1c00)) lut_n372 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n372));
+    wire n373;
+    SB_LUT4 #(.LUT_INIT(16'hf860)) lut_n373 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n373));
+    wire n374;
+    SB_LUT4 #(.LUT_INIT(16'h0700)) lut_n374 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n374));
+    wire n375;
+    SB_LUT4 #(.LUT_INIT(16'hf800)) lut_n375 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n375));
+    wire n376;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n376 (.I0(n1), .I1(n3), .I2(n369), .I3(n370), .O(n376));
+    wire n377;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n377 (.I0(n200), .I1(n236), .I2(n5), .I3(n7), .O(n377));
+    wire n378;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n378 (.I0(n11), .I1(n237), .I2(n371), .I3(n9), .O(n378));
+    wire n379;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n379 (.I0(n13), .I1(n15), .I2(n236), .I3(n300), .O(n379));
+    wire n380;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n380 (.I0(n136), .I1(n20), .I2(n21), .I3(n239), .O(n380));
+    wire n381;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n381 (.I0(n148), .I1(n24), .I2(n240), .I3(n25), .O(n381));
+    wire n382;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n382 (.I0(n142), .I1(n241), .I2(n26), .I3(n27), .O(n382));
+    wire n383;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n383 (.I0(n178), .I1(n28), .I2(n30), .I3(n93), .O(n383));
+    wire n384;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n384 (.I0(n148), .I1(n32), .I2(n36), .I3(n372), .O(n384));
+    wire n385;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n385 (.I0(n190), .I1(n244), .I2(n41), .I3(n42), .O(n385));
+    wire n386;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n386 (.I0(n142), .I1(n240), .I2(n43), .I3(n44), .O(n386));
+    wire n387;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n387 (.I0(n148), .I1(n178), .I2(n45), .I3(n46), .O(n387));
+    wire n388;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n388 (.I0(n243), .I1(n341), .I2(n49), .I3(n50), .O(n388));
+    wire n389;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n389 (.I0(n251), .I1(n373), .I2(n51), .I3(n52), .O(n389));
+    wire n390;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n390 (.I0(n200), .I1(n53), .I2(n54), .I3(n98), .O(n390));
+    wire n391;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n391 (.I0(n192), .I1(n55), .I2(n56), .I3(n98), .O(n391));
+    wire n392;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n392 (.I0(n374), .I1(n57), .I2(n58), .I3(n98), .O(n392));
+    wire n393;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n393 (.I0(n139), .I1(n375), .I2(n65), .I3(n66), .O(n393));
+    wire n394;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n394 (.I0(n376), .I1(n377), .I2(n378), .I3(n379), .O(n394));
+    wire n395;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n395 (.I0(n260), .I1(n306), .I2(n380), .I3(n381), .O(n395));
+    wire n396;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n396 (.I0(n267), .I1(n382), .I2(n383), .I3(n384), .O(n396));
+    wire n397;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n397 (.I0(n271), .I1(n385), .I2(n386), .I3(n387), .O(n397));
+    wire n398;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n398 (.I0(n388), .I1(n389), .I2(n390), .I3(n391), .O(n398));
+    wire n399;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n399 (.I0(n277), .I1(n357), .I2(n392), .I3(n393), .O(n399));
+    wire n400;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n400 (.I0(n394), .I1(n395), .I2(n396), .I3(n397), .O(n400));
+    wire n401;
+    SB_LUT4 #(.LUT_INIT(16'hfefe)) lut_n401 (.I0(n280), .I1(n398), .I2(n399), .I3(1'b0), .O(n401));
+    wire n402;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n402 (.I0(n400), .I1(n401), .I2(1'b0), .I3(1'b0), .O(n402));
+    assign bits[9] = n402;
+    wire n403;
+    SB_LUT4 #(.LUT_INIT(16'hec1c)) lut_n403 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n403));
+    wire n404;
+    SB_LUT4 #(.LUT_INIT(16'hc030)) lut_n404 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n404));
+    wire n405;
+    SB_LUT4 #(.LUT_INIT(16'hc71c)) lut_n405 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n405));
+    wire n406;
+    SB_LUT4 #(.LUT_INIT(16'he01c)) lut_n406 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n406));
+    wire n407;
+    SB_LUT4 #(.LUT_INIT(16'h0dc0)) lut_n407 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n407));
+    wire n408;
+    SB_LUT4 #(.LUT_INIT(16'he0cc)) lut_n408 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n408));
+    wire n409;
+    SB_LUT4 #(.LUT_INIT(16'he39c)) lut_n409 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n409));
+    wire n410;
+    SB_LUT4 #(.LUT_INIT(16'he730)) lut_n410 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n410));
+    wire n411;
+    SB_LUT4 #(.LUT_INIT(16'he770)) lut_n411 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n411));
+    wire n412;
+    SB_LUT4 #(.LUT_INIT(16'h0380)) lut_n412 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n412));
+    wire n413;
+    SB_LUT4 #(.LUT_INIT(16'h00c0)) lut_n413 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n413));
+    wire n414;
+    SB_LUT4 #(.LUT_INIT(16'he3e0)) lut_n414 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n414));
+    wire n415;
+    SB_LUT4 #(.LUT_INIT(16'hf060)) lut_n415 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n415));
+    wire n416;
+    SB_LUT4 #(.LUT_INIT(16'h8000)) lut_n416 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n416));
+    wire n417;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n417 (.I0(n1), .I1(n3), .I2(n403), .I3(n404), .O(n417));
+    wire n418;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n418 (.I0(n405), .I1(n406), .I2(n5), .I3(n7), .O(n418));
+    wire n419;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n419 (.I0(n11), .I1(n407), .I2(n408), .I3(n9), .O(n419));
+    wire n420;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n420 (.I0(n13), .I1(n15), .I2(n184), .I3(n300), .O(n420));
+    wire n421;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n421 (.I0(n17), .I1(n180), .I2(n19), .I3(n409), .O(n421));
+    wire n422;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n422 (.I0(n20), .I1(n21), .I2(n410), .I3(n90), .O(n422));
+    wire n423;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n423 (.I0(n136), .I1(n140), .I2(n22), .I3(n23), .O(n423));
+    wire n424;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n424 (.I0(n148), .I1(n186), .I2(n24), .I3(n25), .O(n424));
+    wire n425;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n425 (.I0(n26), .I1(n27), .I2(n411), .I3(n412), .O(n425));
+    wire n426;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n426 (.I0(n193), .I1(n32), .I2(n36), .I3(n413), .O(n426));
+    wire n427;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n427 (.I0(n140), .I1(n38), .I2(n40), .I3(n413), .O(n427));
+    wire n428;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n428 (.I0(n190), .I1(n41), .I2(n42), .I3(n95), .O(n428));
+    wire n429;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n429 (.I0(n412), .I1(n414), .I2(n43), .I3(n44), .O(n429));
+    wire n430;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n430 (.I0(n148), .I1(n192), .I2(n45), .I3(n46), .O(n430));
+    wire n431;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n431 (.I0(n136), .I1(n297), .I2(n49), .I3(n50), .O(n431));
+    wire n432;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n432 (.I0(n196), .I1(n415), .I2(n51), .I3(n53), .O(n432));
+    wire n433;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n433 (.I0(n416), .I1(n56), .I2(n57), .I3(n98), .O(n433));
+    wire n434;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n434 (.I0(n339), .I1(n58), .I2(n59), .I3(n97), .O(n434));
+    wire n435;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n435 (.I0(n199), .I1(n200), .I2(n60), .I3(n63), .O(n435));
+    wire n436;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n436 (.I0(n135), .I1(n192), .I2(n65), .I3(n66), .O(n436));
+    wire n437;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n437 (.I0(n417), .I1(n418), .I2(n419), .I3(n420), .O(n437));
+    wire n438;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n438 (.I0(n421), .I1(n422), .I2(n423), .I3(n424), .O(n438));
+    wire n439;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n439 (.I0(n383), .I1(n425), .I2(n426), .I3(n427), .O(n439));
+    wire n440;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n440 (.I0(n217), .I1(n428), .I2(n429), .I3(n430), .O(n440));
+    wire n441;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n441 (.I0(n220), .I1(n431), .I2(n432), .I3(n433), .O(n441));
+    wire n442;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n442 (.I0(n225), .I1(n434), .I2(n435), .I3(n436), .O(n442));
+    wire n443;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n443 (.I0(n437), .I1(n438), .I2(n439), .I3(n440), .O(n443));
+    wire n444;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n444 (.I0(n441), .I1(n442), .I2(1'b0), .I3(1'b0), .O(n444));
+    wire n445;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n445 (.I0(n443), .I1(n444), .I2(1'b0), .I3(1'b0), .O(n445));
+    assign bits[10] = n445;
+    wire n446;
+    SB_LUT4 #(.LUT_INIT(16'hfe38)) lut_n446 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n446));
+    wire n447;
+    SB_LUT4 #(.LUT_INIT(16'h0f80)) lut_n447 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n447));
+    wire n448;
+    SB_LUT4 #(.LUT_INIT(16'h70fc)) lut_n448 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n448));
+    wire n449;
+    SB_LUT4 #(.LUT_INIT(16'h71f8)) lut_n449 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n449));
+    wire n450;
+    SB_LUT4 #(.LUT_INIT(16'h63e0)) lut_n450 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n450));
+    wire n451;
+    SB_LUT4 #(.LUT_INIT(16'h73c0)) lut_n451 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n451));
+    wire n452;
+    SB_LUT4 #(.LUT_INIT(16'h07f0)) lut_n452 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n452));
+    wire n453;
+    SB_LUT4 #(.LUT_INIT(16'h3000)) lut_n453 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n453));
+    wire n454;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n454 (.I0(n1), .I1(n130), .I2(n446), .I3(n5), .O(n454));
+    wire n455;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n455 (.I0(n298), .I1(n447), .I2(n7), .I3(n9), .O(n455));
+    wire n456;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n456 (.I0(n11), .I1(n13), .I2(n130), .I3(n448), .O(n456));
+    wire n457;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n457 (.I0(n130), .I1(n15), .I2(n17), .I3(n300), .O(n457));
+    wire n458;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n458 (.I0(n19), .I1(n20), .I2(n296), .I3(n449), .O(n458));
+    wire n459;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n459 (.I0(n141), .I1(n21), .I2(n22), .I3(n84), .O(n459));
+    wire n460;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n460 (.I0(n141), .I1(n23), .I2(n24), .I3(n90), .O(n460));
+    wire n461;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n461 (.I0(n148), .I1(n25), .I2(n26), .I3(n450), .O(n461));
+    wire n462;
+    SB_LUT4 #(.LUT_INIT(16'he0e0)) lut_n462 (.I0(n27), .I1(n32), .I2(n84), .I3(1'b0), .O(n462));
+    wire n463;
+    SB_LUT4 #(.LUT_INIT(16'ha8a8)) lut_n463 (.I0(n135), .I1(n36), .I2(n38), .I3(1'b0), .O(n463));
+    wire n464;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n464 (.I0(n141), .I1(n40), .I2(n41), .I3(n92), .O(n464));
+    wire n465;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n465 (.I0(n135), .I1(n42), .I2(n43), .I3(n95), .O(n465));
+    wire n466;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n466 (.I0(n139), .I1(n44), .I2(n451), .I3(n46), .O(n466));
+    wire n467;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n467 (.I0(n140), .I1(n452), .I2(n49), .I3(n50), .O(n467));
+    wire n468;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n468 (.I0(n247), .I1(n51), .I2(n54), .I3(n97), .O(n468));
+    wire n469;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n469 (.I0(n178), .I1(n55), .I2(n56), .I3(n98), .O(n469));
+    wire n470;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n470 (.I0(n193), .I1(n57), .I2(n58), .I3(n98), .O(n470));
+    wire n471;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n471 (.I0(n101), .I1(n453), .I2(n65), .I3(n66), .O(n471));
+    wire n472;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n472 (.I0(n454), .I1(n455), .I2(n456), .I3(n457), .O(n472));
+    wire n473;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n473 (.I0(n458), .I1(n459), .I2(n460), .I3(n461), .O(n473));
+    wire n474;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n474 (.I0(n462), .I1(n463), .I2(n464), .I3(n465), .O(n474));
+    wire n475;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n475 (.I0(n162), .I1(n466), .I2(n467), .I3(n468), .O(n475));
+    wire n476;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n476 (.I0(n167), .I1(n469), .I2(n470), .I3(n471), .O(n476));
+    wire n477;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n477 (.I0(n472), .I1(n473), .I2(n474), .I3(n475), .O(n477));
+    wire n478;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n478 (.I0(n122), .I1(n476), .I2(1'b0), .I3(1'b0), .O(n478));
+    wire n479;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n479 (.I0(n477), .I1(n478), .I2(1'b0), .I3(1'b0), .O(n479));
+    assign bits[11] = n479;
+    wire n480;
+    SB_LUT4 #(.LUT_INIT(16'hfc30)) lut_n480 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n480));
+    wire n481;
+    SB_LUT4 #(.LUT_INIT(16'h3030)) lut_n481 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n481));
+    wire n482;
+    SB_LUT4 #(.LUT_INIT(16'h30fc)) lut_n482 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n482));
+    wire n483;
+    SB_LUT4 #(.LUT_INIT(16'h30f0)) lut_n483 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n483));
+    wire n484;
+    SB_LUT4 #(.LUT_INIT(16'h3c00)) lut_n484 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n484));
+    wire n485;
+    SB_LUT4 #(.LUT_INIT(16'h03f0)) lut_n485 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n485));
+    wire n486;
+    SB_LUT4 #(.LUT_INIT(16'h4000)) lut_n486 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n486));
+    wire n487;
+    SB_LUT4 #(.LUT_INIT(16'h1800)) lut_n487 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n487));
+    wire n488;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n488 (.I0(n1), .I1(n480), .I2(n5), .I3(n74), .O(n488));
+    wire n489;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n489 (.I0(n481), .I1(n7), .I2(n70), .I3(n9), .O(n489));
+    wire n490;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n490 (.I0(n11), .I1(n13), .I2(n482), .I3(n74), .O(n490));
+    wire n491;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n491 (.I0(n15), .I1(n17), .I2(n300), .I3(n76), .O(n491));
+    wire n492;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n492 (.I0(n19), .I1(n20), .I2(n483), .I3(n484), .O(n492));
+    wire n493;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n493 (.I0(n21), .I1(n22), .I2(n84), .I3(n90), .O(n493));
+    wire n494;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n494 (.I0(n23), .I1(n24), .I2(n82), .I3(n90), .O(n494));
+    wire n495;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n495 (.I0(n142), .I1(n26), .I2(n27), .I3(n84), .O(n495));
+    wire n496;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n496 (.I0(n135), .I1(n32), .I2(n36), .I3(n84), .O(n496));
+    wire n497;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n497 (.I0(n135), .I1(n38), .I2(n40), .I3(n90), .O(n497));
+    wire n498;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n498 (.I0(n41), .I1(n42), .I2(n91), .I3(n92), .O(n498));
+    wire n499;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n499 (.I0(n135), .I1(n43), .I2(n44), .I3(n83), .O(n499));
+    wire n500;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n500 (.I0(n485), .I1(n50), .I2(n51), .I3(n88), .O(n500));
+    wire n501;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n501 (.I0(n486), .I1(n56), .I2(n57), .I3(n98), .O(n501));
+    wire n502;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n502 (.I0(n248), .I1(n58), .I2(n59), .I3(n97), .O(n502));
+    wire n503;
+    SB_LUT4 #(.LUT_INIT(16'heca0)) lut_n503 (.I0(n100), .I1(n487), .I2(n60), .I3(n65), .O(n503));
+    wire n504;
+    SB_LUT4 #(.LUT_INIT(16'heac0)) lut_n504 (.I0(n102), .I1(n148), .I2(n66), .I3(n67), .O(n504));
+    wire n505;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n505 (.I0(n488), .I1(n489), .I2(n490), .I3(n491), .O(n505));
+    wire n506;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n506 (.I0(n492), .I1(n493), .I2(n494), .I3(n495), .O(n506));
+    wire n507;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n507 (.I0(n496), .I1(n497), .I2(n498), .I3(n499), .O(n507));
+    wire n508;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n508 (.I0(n115), .I1(n116), .I2(n118), .I3(n500), .O(n508));
+    wire n509;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n509 (.I0(n501), .I1(n502), .I2(n503), .I3(n504), .O(n509));
+    wire n510;
+    SB_LUT4 #(.LUT_INIT(16'hfffe)) lut_n510 (.I0(n505), .I1(n506), .I2(n507), .I3(n508), .O(n510));
+    wire n511;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n511 (.I0(n509), .I1(n510), .I2(1'b0), .I3(1'b0), .O(n511));
+    assign bits[12] = n511;
+    wire n512;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n512 (.I0(n486), .I1(n58), .I2(n65), .I3(n77), .O(n512));
+    wire n513;
+    SB_LUT4 #(.LUT_INIT(16'h8888)) lut_n513 (.I0(n67), .I1(n72), .I2(1'b0), .I3(1'b0), .O(n513));
+    wire n514;
+    SB_LUT4 #(.LUT_INIT(16'heeee)) lut_n514 (.I0(n512), .I1(n513), .I2(1'b0), .I3(1'b0), .O(n514));
+    assign bits[13] = n514;
+    wire n515;
+    SB_LUT4 #(.LUT_INIT(16'h0400)) lut_n515 (.I0(row[0]), .I1(row[1]), .I2(row[2]), .I3(row[3]), .O(n515));
+    wire n516;
+    SB_LUT4 #(.LUT_INIT(16'hf888)) lut_n516 (.I0(n515), .I1(n65), .I2(n67), .I3(n70), .O(n516));
+    assign bits[14] = n516;
+    assign bits[15] = 1'b0;
 endmodule

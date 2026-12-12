@@ -42,12 +42,17 @@ module math_round #(
         CLEAR_IMAGE,
         REQUEST_GLYPH,
         WAIT_GLYPH,
+        FETCH_FONT,
         PAINT_GLYPH,
         PUBLISH,
-        ACTIVE
+        ACTIVE,
+        AWARD_POINTS
     } phase_t;
 
     phase_t phase = WAIT_FRAME;
+
+    logic winner1 = 0;
+    logic winner2 = 0;
 
     logic [15:0] random_state = 16'h1ace;
     logic [5:0] qid = 0;
@@ -154,7 +159,9 @@ module math_round #(
 
     wire [5:0] destination_y = {1'b0, glyph[12:8]} + {2'b0, paint_y};
 
-    wire paint_ink = font_bits[4'd15 - font_column];
+    logic [15:0] paint_bits = 0;
+    always_ff @(posedge clk) paint_bits <= font_bits;
+    wire paint_ink = paint_bits[4'd15 - font_column];
 
     wire paint_in_bounds = destination_x < 9'd160 && destination_y < 6'd32;
 
@@ -208,6 +215,8 @@ module math_round #(
             paint_x <= 0;
             paint_y <= 0;
             image_visible <= 0;
+            winner1 <= 0;
+            winner2 <= 0;
             bonus1 <= 0;
             bonus2 <= 0;
         end else if (enabled) begin
@@ -258,13 +267,18 @@ module math_round #(
                                 glyph_slot <= glyph_slot + 1'b1;
                                 phase <= REQUEST_GLYPH;
                             end
+                            // non empty glyph
                         end else begin
                             glyph <= glyph_word;
                             paint_x <= 0;
                             paint_y <= 0;
-                            phase <= PAINT_GLYPH;
+                            phase <= FETCH_FONT;
                         end
                     end
+                end
+
+                FETCH_FONT: begin
+                    phase <= PAINT_GLYPH;
                 end
 
                 PAINT_GLYPH: begin
@@ -282,6 +296,7 @@ module math_round #(
                             end
                         end else begin
                             paint_y <= paint_y + 1'b1;
+                            phase <= FETCH_FONT;
                         end
                     end else begin
                         paint_x <= paint_x + 1'b1;
@@ -297,11 +312,18 @@ module math_round #(
 
                 ACTIVE: begin
                     if (accept_answers && (correct1 || correct2)) begin
-                        if (correct1) bonus1 <= add_points(bonus1, points);
-                        if (correct2) bonus2 <= add_points(bonus2, points);
+                        winner1 <= correct1;
+                        winner2 <= correct2;
 
-                        phase <= WAIT_FRAME;
+                        phase <= AWARD_POINTS;
                     end
+                end
+
+                AWARD_POINTS: begin
+                    if (winner1) bonus1 <= add_points(bonus1, points);
+                    if (winner2) bonus2 <= add_points(bonus2, points);
+
+                    phase <= WAIT_FRAME;
                 end
 
                 default: phase <= WAIT_FRAME;
