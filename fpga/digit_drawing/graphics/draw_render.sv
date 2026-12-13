@@ -139,6 +139,7 @@ module draw_render # (
         .ready(image_ready)
     );
 
+    // drawing grid
     // check if the current pixel is inside the person's drawing panel
     wire draw_now = visible && 
                     local_column >= 0 && local_column < DRAW_WIDTH &&
