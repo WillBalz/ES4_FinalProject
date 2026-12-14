@@ -764,7 +764,7 @@ module top (
         .bits(shared_font_bits)
     );
 
-    // the drawing outputs have one clock of latency because
+    // the drawing outputs have one clock of latency at this point because
     // we delayed the ram by one clock tick
     // so we have to delay everything else right now
     // before putting it all together
