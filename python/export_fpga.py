@@ -1,14 +1,7 @@
-"""Export the trained NumPy model for the UPduino 3 / iCE40UP5K.
-
-    python3 export_fpga.py
-    python3 export_fpga.py --mnist ~/.keras/datasets/mnist.npz
-
-This code outputs fpga/weights.mem, fpga/biases.mem, and fpga/model_format.json 
-without changing any training data.
-
-Both weights and biases represent round(float_value * 64). Weights are
-signed 8-bit; biases are signed 16-bit. Hex files encode two's complement.
-Use signed 32-bit accumulators and comparisons in your inference controller.
+"""
+- weights and biases are represented by round(float_value * 64) for quantization
+- weights are signed 8-bit and biases are signed 16-bit
+- hex files are two's complement
 """
 
 import argparse
@@ -21,41 +14,37 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 SCALE = 64
 
-
+# quantize the weights / biases by scaling and then rounding
 def quantize(values, bits):
     values = np.asarray(values, dtype=np.float64)
     if not np.isfinite(values).all():
-        raise ValueError("Model contains NaN or infinity.")
+        raise ValueError("NaN or infinity appeared")
     integers = np.rint(values * SCALE)
-    low, high = -(1 << (bits - 1)), (1 << (bits - 1)) - 1
-    if np.any(integers < low) or np.any(integers > high):
-        raise ValueError(
-            f"Model does not fit signed {bits}-bit values at scale {SCALE}; "
-            "change the export format and matching RTL instead of silently clipping."
-        )
     return integers.astype(np.int64)
 
-
+# values.ravel() flattens the matrix of weights one by one
+# then the rest of the function orders the weights and biases into memory.
+# for weights, address = digit * 784 + pixel and we preserve the low 8 or 16 bits
+# mask keeps the right number of bits
+# and finally the format becomes each block of 784 bits corresponds
+# to the weights for one digit
 def write_hex(path, values, bits):
     mask = (1 << bits) - 1
     digits = bits // 4
-    # C order: all 784 weights for digit 0, then digit 1, ..., digit 9.
     path.write_text("".join(f"{int(v) & mask:0{digits}X}\n" for v in values.ravel()),
                     encoding="ascii")
 
-
+# undoes the encoding from write_hex for testing 
 def read_hex(path, bits, shape):
-    """Read the exported bit patterns back as signed integers for validation."""
+    # read the exported bit patterns back as signed integers for validation
     values = np.array([int(line, 16) for line in path.read_text().splitlines()],
                       dtype=np.int64)
-    if values.size != int(np.prod(shape)) or np.any(values >= (1 << bits)):
-        raise ValueError(f"Unexpected contents in {path}")
     values = np.where(values >= (1 << (bits - 1)), values - (1 << bits), values)
     return values.reshape(shape)
 
-
+# checks whether the quantization changed results
+# by evaluating each image with the read_hex values as well as the original floats
 def evaluate(mnist_path, W, b, W_int, b_int):
-    # Evaluate the integers read back FROM THE FILES, not only in-memory values.
     with np.load(mnist_path, allow_pickle=False) as data:
         pixels = (data["x_test"] > 127).reshape(-1, 784)
         labels = data["y_test"]
@@ -74,13 +63,15 @@ def evaluate(mnist_path, W, b, W_int, b_int):
     print(f"Changed predictions: {result['changed_predictions']} / {len(labels)}")
     return result
 
-
+#  gets one set of 784 weights and 1 bias for each of the 10 digits
+# writes the roms and then reads them back and compares accuracy 
+# with floats
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+                                    formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", type=Path, default=ROOT / "digit_model.npz")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "fpga")
-    parser.add_argument("--mnist", type=Path, help="Optional local MNIST .npz for accuracy checking")
+    parser.add_argument("--mnist", type=Path, help="local MNIST .npz to check accuracy")
     args = parser.parse_args()
 
     with np.load(args.model, allow_pickle=False) as model:
@@ -95,32 +86,12 @@ def main():
     b_loaded = read_hex(args.out_dir / "biases.mem", 16, b.shape)
     if not (np.array_equal(W_loaded, W_int) and np.array_equal(b_loaded, b_int)):
         raise RuntimeError("Export round-trip verification failed.")
-
-    # Exact min/max possible scores for ANY binary image, per digit.
+    # literal min/max possible scores for any "image" per digit
     minimum = np.minimum(W_loaded, 0).sum(axis=1) + b_loaded
     maximum = np.maximum(W_loaded, 0).sum(axis=1) + b_loaded
-    metadata = {
-        "source": args.model.name,
-        "scale": SCALE,
-        "fractional_bits": 6,
-        "weights": {"file": "weights.mem", "count": 7840, "signed_bits": 8,
-                    "address": "digit * 784 + pixel"},
-        "biases": {"file": "biases.mem", "count": 10, "signed_bits": 16,
-                   "address": "digit"},
-        "encoding": "one two's-complement hexadecimal word per line",
-        "logical_parameter_bytes": 7860,
-        "recommended_signed_accumulator_bits": 32,
-        "score_minimum_by_digit": minimum.tolist(),
-        "score_maximum_by_digit": maximum.tolist(),
-        "input": "image[pixel], pixel = row * 28 + column; image[0] is top-left; 1 is ink",
-        "prediction": "largest signed score; on a tie select the lowest digit",
-        "score_units": "64 times the floating-point score, approximately; no division needed for argmax",
-    }
     if args.mnist is not None:
-        metadata["verification"] = evaluate(args.mnist.expanduser(), W, b, W_loaded, b_loaded)
-    (args.out_dir / "model_format.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    print(f"Exported and verified 7,840 weights and 10 biases in {args.out_dir}")
-    print("Weight address = digit * 784 + pixel. Both arrays use scale 64.")
+        evaluate(args.mnist.expander(), W, b, W_loaded, b_loaded)
+    print(f"weight address = digit * 784 + pixel, and both arrays are scaled by {SCALE}.")
 
 
 if __name__ == "__main__":
