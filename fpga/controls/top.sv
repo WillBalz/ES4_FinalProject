@@ -554,7 +554,7 @@ module top (
     wire [3:0] prediction1, prediction2;
     wire prediction_valid1, prediction_valid2;
 
-    drawing_recognizer recognizer1 (
+    drawing_recognizer recognizer (
         .clk(pixel_clk),
 
         // math_ready drops immediately after a correct answer.
