@@ -22,7 +22,7 @@ module draw_render # (
     // drawing input controls. could make this a new module but it should be pretty small
     input logic up, down, left, right, click,
 
-    // executing number guess -- digit recognizer borrows the memory read port during vga blanking
+    // executing number guess. digit recognizer borrows the memory read port during vga blanking
     input logic inference_active,
     input logic [9:0] inference_addr,
     output logic inference_pixel,
