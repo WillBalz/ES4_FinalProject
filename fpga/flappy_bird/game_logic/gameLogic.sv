@@ -72,7 +72,7 @@ module gameLogic #(
 
 	// speed and internal position use units of 1/16 pixel
 	localparam logic [13:0] SPEED_START = 7'd32; // 2 pixels/frame
-	localparam logic [13:0] SPEED_STEP  = 7'd16;  // 0.25 pixels/frame
+	localparam logic [13:0] SPEED_STEP  = 7'd16;  // 1 pixels/frame
 
 	logic [13:0] pipe_speed;
 	logic [1:0] passes_since_speedup;
