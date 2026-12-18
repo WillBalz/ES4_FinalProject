@@ -7,9 +7,9 @@
  *
  * To add a score, pulse insert for 1 clock with name, score and tag set.
  * Takes about 32 clocks to finish (15 to convert to decimal, 1 per character to write the text).
- * Inserts while busy are ignored.
+ * Inserts while busy are ignored
  *
- * If it's a tie the older score stays on top. 0 never makes the board.
+ * If it's a tie the older score stays on top and 0 never makes the board
  *
  * We had all the names in flip flops at first but that put the chip at 103%, so the
  * text is in block RAM now. The text never moves, each rank just stores which line it uses.
