@@ -1,4 +1,32 @@
 # generate_font_rom.py
+
+#    originally we had a giant case statement that took the character
+#    index and row number and returned the corresponding 16 bits
+#   of the character's bitmap
+
+#   we can also look at these bitmaps column by column and figure
+#  out which rows need to have each particular pixel turned on
+
+#   since each LUT takes 4 inputs, there are 16 possible input
+#  combinations, so we can encode the entire truth table into
+# a 16 bit hex value
+
+#   the 4 inputs concatenated {I3, I2, I1, I0} give us the index
+#  of the bit in LUT_INIT that gets sent to the output
+#
+#   for example, in the original bitmap for the infinity symbol,
+#  bit 14 was only high for rows 8 thru 11 inclusive
+
+#  so we can use 16'h0f00 = 16'b0000_1111_0000_0000
+# as our LUT_INIT and pass in the 4 bits of row as inputs
+
+#   then we just AND that output with another signal that checks
+#  whether we're actually rendering the infinity symbol
+
+#   do this for every character and OR together the appropriate
+#  outputs for each of the 16 bits, reusing identical LUTs
+# wherever possible to save logic cells
+
 import re
 import subprocess
 
@@ -45,10 +73,10 @@ for i in [40, 41, 42, 43, 127, 45, 47, 61, 94,
 
 # keep track of the luts we've already made
 # since there's no reason to allocate another logic cell
-# to do the exact same thing
+# to do the same thing
 luts = {}
 
-# these are literally just strings that we're going to
+# these are just strings that we're going to
 # put into the systemverilog file
 ch = [f"ch[{i}]" for i in range(7)]
 row = [f"row[{i}]" for i in range(4)]
