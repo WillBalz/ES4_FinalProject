@@ -143,11 +143,6 @@ def ensure_emnist_zip():
 def load_emnist_digits(reference, path=EMNIST_PATH):
     path = Path(path)
     if not path.exists():
-        try:
-            import emnist
-        except ImportError:
-            print("EMNIST skipped: run `py -m pip install emnist` to add it.")
-            return None
         ensure_emnist_zip()
         x_tr, y_tr = emnist.extract_training_samples("digits")
         x_te, y_te = emnist.extract_test_samples("digits")
