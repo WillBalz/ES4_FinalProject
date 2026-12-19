@@ -963,7 +963,10 @@ module top (
                         end
 
                         if (timer_ink_q) begin
-                            {scene_red, scene_green, scene_blue} = 6'b11_11_11;
+                            if (round_seconds_bcd < 8'h10) begin
+                                {scene_red, scene_green, scene_blue} = 6'b11_00_00;
+                            end
+                            else {scene_red, scene_green, scene_blue} = 6'b11_11_11;
                         end
                     end
 
