@@ -864,11 +864,12 @@ module top (
     // another cheeky use of score_sprite
     score_sprite #(
         .DIGITS(2),
-        .X(312),
-        .Y(256)
+        .X(72),
+        .Y(64)
     ) round_timer_display (
-        .column(column),
-        .row(row),
+        // bigger, per prof. Donato's suggestion
+        .column({2'b00, column[9:2]}),
+        .row({2'b00, row[9:2]}),
         .score_bcd(round_seconds_bcd),
         .panel_on(timer_panel),
         .ink_on(),
